@@ -1,0 +1,13 @@
+---
+stone_monitoring: "192.0.2.10"
+stone_pve01: "192.0.2.11"
+stone_pxe: "192.0.2.12"
+stone_srv02: "192.0.2.13"
+stone_nextcloud_prod: "192.0.2.14"
+stone_infra_talk01: "192.0.2.15"
+stone_network: "192.0.2.0"
+stone_cloud: "cloud.example.com"
+stone_talk: "talk.example.com"
+stone_disk0: "/dev/disk/by-id/REPLACE_0"
+stone_disk1: "/dev/disk/by-id/REPLACE_1"
+stone_disk2: "/dev/disk/by-id/REPLACE_2"

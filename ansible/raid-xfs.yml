@@ -1,0 +1,49 @@
+---
+- name: Configure RAID 5 storage
+  hosts: srv_storage
+  become: true
+
+  tasks:
+    - name: Check existing filesystem
+      ansible.builtin.command: blkid -s TYPE -o value /dev/md0
+      register: fs_type
+      changed_when: false
+      failed_when: fs_type.rc not in [0, 2]
+
+    - name: Prevent accidental formatting
+      ansible.builtin.assert:
+        that:
+          - fs_type.stdout | trim in ['', 'xfs']
+        fail_msg: "RAID contains another filesystem. Formatting cancelled."
+
+    - name: Create XFS with reflink
+      ansible.builtin.command: mkfs.xfs -m reflink=1 /dev/md0
+      when: fs_type.stdout | trim == ''
+
+    - name: Get filesystem UUID
+      ansible.builtin.command: blkid -s UUID -o value /dev/md0
+      register: raid_uuid
+      changed_when: false
+
+    - name: Create mount directory
+      ansible.builtin.file:
+        path: /backup
+        state: directory
+        mode: "0755"
+
+    - name: Configure automatic mounting
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        regexp: '^[^#]+\s+/backup\s+'
+        line: "UUID={{ raid_uuid.stdout }} /backup xfs defaults 0 0"
+        state: present
+
+    - name: Check mount status
+      ansible.builtin.command: mountpoint -q /backup
+      register: mounted
+      failed_when: false
+      changed_when: false
+
+    - name: Mount RAID storage
+      ansible.builtin.command: mount /backup
+      when: mounted.rc != 0

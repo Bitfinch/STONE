@@ -1,0 +1,26 @@
+---
+- name: Fix Docker startup order
+  hosts: srv_monitor
+  become: true
+
+  tasks:
+    - name: Create systemd override directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/docker.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Wait for monitoring IP before Docker starts
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/docker.service.d/wait-ip.conf
+        mode: "0644"
+        content: |
+          [Service]
+          TimeoutStartSec=180
+          ExecStartPre=/usr/bin/timeout 120 /bin/sh -c 'until ip -4 -o addr show dev eth0 | grep -q "inet {{ stone_monitoring }}/"; do sleep 2; done'
+      notify: Reload systemd
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true

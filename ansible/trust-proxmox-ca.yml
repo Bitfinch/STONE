@@ -1,0 +1,23 @@
+---
+- name: Trust Proxmox CA
+  hosts: srv_monitor
+  become: true
+
+  tasks:
+    - name: Install CA certificates package
+      ansible.builtin.apt:
+        name: ca-certificates
+        state: present
+
+    - name: Copy Proxmox CA certificate
+      ansible.builtin.copy:
+        src: pve-root-ca.crt
+        dest: /usr/local/share/ca-certificates/pve-root-ca.crt
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Update trusted certificates
+
+  handlers:
+    - name: Update trusted certificates
+      ansible.builtin.command: update-ca-certificates

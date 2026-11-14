@@ -1,0 +1,54 @@
+---
+- name: Configure PXE ProxyDHCP
+  hosts: srv_pxe
+  become: true
+
+  tasks:
+    - name: Install dnsmasq
+      ansible.builtin.apt:
+        name: dnsmasq
+        state: present
+        update_cache: true
+
+    - name: Configure dnsmasq
+      ansible.builtin.copy:
+        dest: /etc/dnsmasq.conf
+        backup: true
+        mode: "0644"
+        content: |
+          # Disable DNS service
+          port=0
+
+          # Listen only on the LAN interface
+          interface={{ ansible_default_ipv4.interface }}
+          bind-interfaces
+
+          # PXE ProxyDHCP - no IP address allocation
+          dhcp-range={{ stone_network }},proxy,255.255.255.0
+
+          # Legacy BIOS
+          pxe-service=X86PC,"netboot.xyz BIOS",netboot.xyz.kpxe,{{ stone_pxe }}
+
+          # UEFI x86_64
+          pxe-service=BC_EFI,"netboot.xyz UEFI",netboot.xyz.efi,{{ stone_pxe }}
+          pxe-service=X86-64_EFI,"netboot.xyz UEFI",netboot.xyz.efi,{{ stone_pxe }}
+
+          # Log PXE requests
+          log-dhcp
+      notify: Restart dnsmasq
+
+    - name: Validate dnsmasq configuration
+      ansible.builtin.command: dnsmasq --test
+      changed_when: false
+
+    - name: Enable dnsmasq
+      ansible.builtin.systemd_service:
+        name: dnsmasq
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart dnsmasq
+      ansible.builtin.systemd_service:
+        name: dnsmasq
+        state: restarted

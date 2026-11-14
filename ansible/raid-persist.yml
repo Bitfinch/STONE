@@ -1,0 +1,18 @@
+---
+- name: Persist RAID configuration
+  hosts: srv_storage
+  become: true
+
+  tasks:
+    - name: Save RAID configuration
+      ansible.builtin.lineinfile:
+        path: /etc/mdadm/mdadm.conf
+        regexp: '^ARRAY /dev/md0 '
+        line: "ARRAY /dev/md0 UUID=ed1e4e08:4763d8c7:c9ab7e99:1a5a4829"
+        create: true
+        mode: "0644"
+      notify: Update initramfs
+
+  handlers:
+    - name: Update initramfs
+      ansible.builtin.command: update-initramfs -u

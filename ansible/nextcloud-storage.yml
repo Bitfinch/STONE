@@ -1,0 +1,60 @@
+---
+- name: Prepare Nextcloud storage
+  hosts: srv_nextcloud
+  become: true
+
+  tasks:
+    - name: Check disk size
+      ansible.builtin.command: lsblk -b -dn -o SIZE /dev/sdb
+      register: disk_size
+      changed_when: false
+
+    - name: Verify target disk
+      ansible.builtin.assert:
+        that:
+          - disk_size.stdout | int > 490000000000
+          - disk_size.stdout | int < 550000000000
+        fail_msg: "Unexpected disk size. Formatting cancelled."
+
+    - name: Check existing filesystem
+      ansible.builtin.command: blkid -s TYPE -o value /dev/sdb
+      register: fs_type
+      changed_when: false
+      failed_when: fs_type.rc not in [0, 2]
+
+    - name: Prevent accidental formatting
+      ansible.builtin.assert:
+        that:
+          - fs_type.stdout | trim in ['', 'ext4']
+        fail_msg: "Existing filesystem detected. Formatting cancelled."
+
+    - name: Create ext4 filesystem
+      ansible.builtin.command: mkfs.ext4 -L nextcloud-data /dev/sdb
+      when: fs_type.stdout | trim == ''
+
+    - name: Get filesystem UUID
+      ansible.builtin.command: blkid -s UUID -o value /dev/sdb
+      register: disk_uuid
+      changed_when: false
+
+    - name: Create mount directory
+      ansible.builtin.file:
+        path: /srv/nextcloud-data
+        state: directory
+        mode: "0755"
+
+    - name: Configure automatic mounting
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        regexp: '^[^#]+\s+/srv/nextcloud-data\s+'
+        line: "UUID={{ disk_uuid.stdout }} /srv/nextcloud-data ext4 defaults 0 2"
+
+    - name: Check mount status
+      ansible.builtin.command: mountpoint -q /srv/nextcloud-data
+      register: mounted
+      failed_when: false
+      changed_when: false
+
+    - name: Mount Nextcloud storage
+      ansible.builtin.command: mount /srv/nextcloud-data
+      when: mounted.rc != 0

@@ -1,0 +1,22 @@
+---
+- name: Configure RAID monitoring
+  hosts: srv_storage
+  become: true
+
+  tasks:
+    - name: Add RAID health metric
+      ansible.builtin.copy:
+        dest: /etc/zabbix/zabbix_agent2.d/raid.conf
+        content: |
+          UserParameter=raid.md0.degraded,cat /sys/block/md0/md/degraded
+          UserParameter=raid.md0.sync,cat /sys/block/md0/md/sync_action
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart Zabbix Agent
+
+  handlers:
+    - name: Restart Zabbix Agent
+      ansible.builtin.systemd_service:
+        name: zabbix-agent2
+        state: restarted

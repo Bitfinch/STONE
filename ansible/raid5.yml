@@ -1,0 +1,29 @@
+---
+- name: Create RAID 5 on srv02
+  hosts: srv_storage
+  become: true
+
+  tasks:
+    - name: Install RAID utilities
+      ansible.builtin.apt:
+        name:
+          - mdadm
+          - xfsprogs
+          - smartmontools
+        state: present
+        update_cache: true
+
+    - name: Create RAID 5
+      ansible.builtin.command:
+        argv:
+          - mdadm
+          - --create
+          - --run
+          - /dev/md0
+          - --level=5
+          - --raid-devices=3
+          - --metadata=1.2
+          - "{{ stone_disk0 }}"
+          - "{{ stone_disk1 }}"
+          - "{{ stone_disk2 }}"
+        creates: /dev/md0

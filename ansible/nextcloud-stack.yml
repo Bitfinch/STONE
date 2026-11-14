@@ -1,0 +1,112 @@
+---
+- name: Deploy Nextcloud Community
+  hosts: srv_nextcloud
+  become: true
+
+  tasks:
+    - name: Verify data disk is mounted
+      ansible.builtin.command: mountpoint -q /srv/nextcloud-data
+      changed_when: false
+
+    - name: Set data directory permissions
+      ansible.builtin.file:
+        path: /srv/nextcloud-data
+        state: directory
+        owner: "33"
+        group: "33"
+        mode: "0750"
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: /opt/nextcloud
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Save passwords
+      ansible.builtin.copy:
+        dest: /opt/nextcloud/.env
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          POSTGRES_PASSWORD={{ lookup('pipe', 'pass show nextcloud/postgres') }}
+          NEXTCLOUD_ADMIN_PASSWORD={{ lookup('pipe', 'pass show nextcloud/admin') }}
+      no_log: true
+
+    - name: Create Docker Compose configuration
+      ansible.builtin.copy:
+        dest: /opt/nextcloud/compose.yml
+        mode: "0644"
+        content: |
+          services:
+            db:
+              image: postgres:16-alpine
+              restart: unless-stopped
+              environment:
+                POSTGRES_DB: nextcloud
+                POSTGRES_USER: nextcloud
+                POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+              volumes:
+                - postgres_data:/var/lib/postgresql/data
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U nextcloud -d nextcloud"]
+                interval: 10s
+                timeout: 5s
+                retries: 10
+
+            redis:
+              image: redis:7-alpine
+              restart: unless-stopped
+
+            app:
+              image: nextcloud:33.0-apache
+              restart: unless-stopped
+              depends_on:
+                db:
+                  condition: service_healthy
+                redis:
+                  condition: service_started
+              environment:
+                POSTGRES_HOST: db
+                POSTGRES_DB: nextcloud
+                POSTGRES_USER: nextcloud
+                POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+                REDIS_HOST: redis
+                NEXTCLOUD_ADMIN_USER: stoneadmin
+                NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
+                NEXTCLOUD_TRUSTED_DOMAINS: "{{ stone_nextcloud_prod }} {{ stone_cloud }}"
+                PHP_MEMORY_LIMIT: 1024M
+                PHP_UPLOAD_LIMIT: 2G
+                APACHE_BODY_LIMIT: 2147483648
+              ports:
+                - "{{ stone_nextcloud_prod }}:8080:80"
+              volumes:
+                - nextcloud_app:/var/www/html
+                - /srv/nextcloud-data:/var/www/html/data
+
+            cron:
+              image: nextcloud:33.0-apache
+              restart: unless-stopped
+              depends_on:
+                - app
+              entrypoint: /cron.sh
+              volumes:
+                - nextcloud_app:/var/www/html
+                - /srv/nextcloud-data:/var/www/html/data
+
+          volumes:
+            postgres_data:
+            nextcloud_app:
+
+    - name: Validate Docker Compose
+      ansible.builtin.command:
+        cmd: docker compose config -q
+        chdir: /opt/nextcloud
+      changed_when: false
+
+    - name: Start Nextcloud containers
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: /opt/nextcloud

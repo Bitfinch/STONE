@@ -1,0 +1,63 @@
+---
+- name: Configure Nextcloud HTTPS
+  hosts: srv_nextcloud
+  become: true
+
+  tasks:
+    - name: Configure Nginx
+      ansible.builtin.copy:
+        dest: /opt/nextcloud/nginx/default.conf
+        mode: "0644"
+        content: |
+          server {
+              listen 80;
+              server_name {{ stone_cloud }};
+
+              location ^~ /.well-known/acme-challenge/ {
+                  root /var/www/certbot;
+              }
+
+              location / {
+                  return 301 https://$host$request_uri;
+              }
+          }
+
+          server {
+              listen 443 ssl;
+              server_name {{ stone_cloud }};
+
+              ssl_certificate /etc/letsencrypt/live/{{ stone_cloud }}/fullchain.pem;
+              ssl_certificate_key /etc/letsencrypt/live/{{ stone_cloud }}/privkey.pem;
+              ssl_protocols TLSv1.2 TLSv1.3;
+
+              location / {
+                  default_type text/plain;
+                  return 200 "STONE HTTPS OK\n";
+              }
+          }
+
+    - name: Configure Docker Compose
+      ansible.builtin.copy:
+        dest: /opt/nextcloud/compose.yml
+        mode: "0644"
+        content: |
+          services:
+            nginx:
+              image: nginx:stable-alpine
+              restart: unless-stopped
+              ports:
+                - "{{ stone_nextcloud_prod }}:80:80"
+                - "{{ stone_nextcloud_prod }}:443:443"
+              volumes:
+                - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+                - ./acme-webroot:/var/www/certbot:ro
+                - ./letsencrypt:/etc/letsencrypt:ro
+
+    - name: Start Nginx
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: /opt/nextcloud
+
+    - name: Check Nginx configuration
+      ansible.builtin.command: docker exec nextcloud-nginx-1 nginx -t
+      changed_when: false
