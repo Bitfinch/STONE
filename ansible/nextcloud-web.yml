@@ -84,6 +84,16 @@
               ssl_certificate /etc/letsencrypt/live/{{ stone_cloud }}/fullchain.pem;
               ssl_certificate_key /etc/letsencrypt/live/{{ stone_cloud }}/privkey.pem;
               ssl_protocols TLSv1.2 TLSv1.3;
+
+              # HSTS: require HTTPS for this hostname for 180 days.
+              add_header Strict-Transport-Security "max-age=15552000" always;
+
+              # Preserve normal MIME mappings and serve JavaScript modules correctly.
+              include /etc/nginx/mime.types;
+              types {
+                  text/javascript mjs;
+              }
+
               ssl_stapling off;
               ssl_stapling_verify off;
 
@@ -138,6 +148,7 @@
               location ~ \.(?:css|js|mjs|svg|gif|ico|jpg|png|webp|wasm|tflite|map|ogg|flac|mp4|webm)$ {
                   try_files $uri /index.php$request_uri;
                   add_header Cache-Control "public, max-age=15778463$asset_immutable";
+                  add_header Strict-Transport-Security "max-age=15552000" always;
                   add_header X-Content-Type-Options "nosniff" always;
                   access_log off;
               }
@@ -156,6 +167,7 @@
                   try_files $uri $uri/ /index.php$request_uri;
               }
           }
+      register: nginx_config_changed
 
     - name: Check combined Docker Compose configuration
       ansible.builtin.command:
@@ -169,18 +181,29 @@
         chdir: "{{ nextcloud_root }}"
       changed_when: false
 
-    - name: Recreate only Nginx to attach shared volume
+    # Docker bind mounts reference the file inode. Ansible copy replaces that inode,
+    # so a plain nginx reload may keep reading the previous version.
+    - name: Recreate Nginx when bind-mounted config has changed
+      ansible.builtin.command:
+        cmd: docker compose up -d --no-deps --force-recreate nginx
+        chdir: "{{ nextcloud_root }}"
+      when: nginx_config_changed.changed
+
+    - name: Reconcile Nginx service when config is unchanged
       ansible.builtin.command:
         cmd: docker compose up -d --no-deps nginx
         chdir: "{{ nextcloud_root }}"
       register: nginx_apply
-      changed_when: "'Recreated' in nginx_apply.stderr or 'Created' in nginx_apply.stderr or 'Recreated' in nginx_apply.stdout or 'Created' in nginx_apply.stdout"
+      changed_when: >-
+        'Recreated' in nginx_apply.stderr or 'Created' in nginx_apply.stderr or
+        'Recreated' in nginx_apply.stdout or 'Created' in nginx_apply.stdout
+      when: not nginx_config_changed.changed
 
-    - name: Reload Nginx configuration
-      ansible.builtin.command: docker compose exec -T nginx nginx -s reload
-      args:
+    - name: Validate running Nginx config
+      ansible.builtin.command:
+        cmd: docker compose exec -T nginx nginx -t
         chdir: "{{ nextcloud_root }}"
-      changed_when: true
+      changed_when: false
 
     - name: Display final container state
       ansible.builtin.command:
