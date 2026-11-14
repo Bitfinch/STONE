@@ -1,0 +1,155 @@
+---
+- name: Deploy Nextcloud FPM backend without replacing Nginx
+  hosts: srv_nextcloud
+  become: true
+
+  vars:
+    nextcloud_root: /opt/nextcloud
+    nextcloud_data_disk: /srv/nextcloud-data
+    nextcloud_image: nextcloud:34.0.6-fpm
+
+  tasks:
+    - name: Check existing Nginx Docker Compose file
+      ansible.builtin.stat:
+        path: "{{ nextcloud_root }}/compose.yml"
+      register: nextcloud_base_compose
+
+    - name: Do not overwrite a missing Nginx deployment
+      ansible.builtin.assert:
+        that:
+          - nextcloud_base_compose.stat.exists
+        fail_msg: "Missing /opt/nextcloud/compose.yml; restore the working Nginx setup first."
+
+    - name: Ensure separate Nextcloud data disk is mounted
+      ansible.builtin.command: mountpoint -q "{{ nextcloud_data_disk }}"
+      changed_when: false
+
+    - name: Create data folder on the separate 500 GB disk
+      ansible.builtin.file:
+        path: "{{ nextcloud_data_disk }}/files"
+        state: directory
+        owner: "33"
+        group: "33"
+        mode: "0750"
+
+    - name: Create directory for Docker Compose secret files
+      ansible.builtin.file:
+        path: "{{ nextcloud_root }}/secrets"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Write passwords from local WSL pass store
+      ansible.builtin.copy:
+        dest: "{{ nextcloud_root }}/secrets/{{ item.name }}"
+        content: "{{ lookup('ansible.builtin.pipe', 'pass show ' ~ item.store) | trim }}\n"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - { name: pg_password, store: nextcloud/postgres }
+        - { name: admin_password, store: nextcloud/admin }
+      no_log: true
+
+    - name: Add backend services without modifying existing Nginx Compose file
+      ansible.builtin.copy:
+        dest: "{{ nextcloud_root }}/compose.override.yml"
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          services:
+            db:
+              image: postgres:16-alpine
+              restart: unless-stopped
+              environment:
+                POSTGRES_DB: nextcloud
+                POSTGRES_USER: nextcloud
+                POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+              secrets:
+                - pg_password
+              volumes:
+                - nextcloud_db:/var/lib/postgresql/data
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U nextcloud -d nextcloud"]
+                interval: 10s
+                timeout: 5s
+                retries: 15
+
+            redis:
+              image: redis:7-alpine
+              restart: unless-stopped
+
+            app:
+              image: {{ nextcloud_image }}
+              restart: unless-stopped
+              environment:
+                POSTGRES_HOST: db
+                POSTGRES_DB: nextcloud
+                POSTGRES_USER: nextcloud
+                POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+                REDIS_HOST: redis
+                NEXTCLOUD_ADMIN_USER: admin
+                NEXTCLOUD_ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+                NEXTCLOUD_TRUSTED_DOMAINS: {{ stone_cloud }} {{ stone_nextcloud_prod }}
+                OVERWRITEHOST: {{ stone_cloud }}
+                OVERWRITEPROTOCOL: https
+                OVERWRITECLIURL: https://{{ stone_cloud }}
+                PHP_MEMORY_LIMIT: 1024M
+                PHP_UPLOAD_LIMIT: 10G
+              secrets:
+                - pg_password
+                - admin_password
+              volumes:
+                - nextcloud_html:/var/www/html
+                - /srv/nextcloud-data/files:/var/www/html/data
+              depends_on:
+                db:
+                  condition: service_healthy
+                redis:
+                  condition: service_started
+
+            cron:
+              image: {{ nextcloud_image }}
+              restart: unless-stopped
+              entrypoint: /cron.sh
+              volumes:
+                - nextcloud_html:/var/www/html
+                - /srv/nextcloud-data/files:/var/www/html/data
+              depends_on:
+                - app
+
+          volumes:
+            nextcloud_html:
+            nextcloud_db:
+
+          secrets:
+            pg_password:
+              file: ./secrets/pg_password
+            admin_password:
+              file: ./secrets/admin_password
+
+    - name: Validate combined Docker Compose files
+      ansible.builtin.command:
+        cmd: docker compose config --quiet
+        chdir: "{{ nextcloud_root }}"
+      changed_when: false
+
+    - name: Start backend containers only (leave Nginx untouched)
+      ansible.builtin.command:
+        cmd: docker compose up -d db redis app cron
+        chdir: "{{ nextcloud_root }}"
+      register: backend_start
+      changed_when: "'Started' in backend_start.stdout or 'Created' in backend_start.stdout or 'Recreated' in backend_start.stdout"
+
+    - name: Show state of Nextcloud containers
+      ansible.builtin.command:
+        cmd: docker compose ps
+        chdir: "{{ nextcloud_root }}"
+      register: backend_status
+      changed_when: false
+
+    - name: Print container status
+      ansible.builtin.debug:
+        var: backend_status.stdout_lines

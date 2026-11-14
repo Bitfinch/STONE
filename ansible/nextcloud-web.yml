@@ -1,0 +1,194 @@
+---
+- name: Connect Nextcloud FPM to existing HTTPS Nginx
+  hosts: srv_nextcloud
+  become: true
+
+  vars:
+    nextcloud_root: /opt/nextcloud
+
+  tasks:
+    - name: Confirm backend compose override exists
+      ansible.builtin.stat:
+        path: "{{ nextcloud_root }}/compose.override.yml"
+      register: backend_compose
+
+    - name: Require the running Nextcloud backend
+      ansible.builtin.assert:
+        that:
+          - backend_compose.stat.exists
+        fail_msg: "Deploy nextcloud-backend.yml before connecting Nginx."
+
+    - name: Verify Nextcloud installation status
+      ansible.builtin.command:
+        cmd: docker compose exec -T -u www-data app php occ status
+        chdir: "{{ nextcloud_root }}"
+      register: occ_status
+      changed_when: false
+
+    - name: Display Nextcloud status
+      ansible.builtin.debug:
+        var: occ_status.stdout_lines
+
+    - name: Check if Nginx already mounts the application files
+      ansible.builtin.command:
+        cmd: grep -q '^  nginx:$' /opt/nextcloud/compose.override.yml
+      register: nginx_override_status
+      changed_when: false
+      failed_when: false
+
+    - name: Add shared application volume to Nginx service
+      ansible.builtin.replace:
+        path: "{{ nextcloud_root }}/compose.override.yml"
+        regexp: '^services:\n'
+        replace: "services:\n  nginx:\n    volumes:\n      - nextcloud_html:/var/www/html:ro\n"
+      when: nginx_override_status.rc != 0
+
+    - name: Write full Nextcloud-compatible Nginx config
+      ansible.builtin.copy:
+        dest: "{{ nextcloud_root }}/nginx/default.conf"
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+        content: |
+          upstream php-handler {
+              server app:9000;
+          }
+
+          map $arg_v $asset_immutable {
+              "" "";
+              default ", immutable";
+          }
+
+          server {
+              listen 80;
+              server_name {{ stone_cloud }};
+              server_tokens off;
+
+              location ^~ /.well-known/acme-challenge/ {
+                  root /var/www/certbot;
+              }
+
+              location / {
+                  return 301 https://$host$request_uri;
+              }
+          }
+
+          server {
+              listen 443 ssl;
+              http2 on;
+              server_name {{ stone_cloud }};
+              server_tokens off;
+              root /var/www/html;
+
+              ssl_certificate /etc/letsencrypt/live/{{ stone_cloud }}/fullchain.pem;
+              ssl_certificate_key /etc/letsencrypt/live/{{ stone_cloud }}/privkey.pem;
+              ssl_protocols TLSv1.2 TLSv1.3;
+              ssl_stapling off;
+              ssl_stapling_verify off;
+
+              client_max_body_size 10G;
+              client_body_timeout 300s;
+              fastcgi_buffers 64 4K;
+              fastcgi_read_timeout 300s;
+
+              add_header Referrer-Policy "no-referrer" always;
+              add_header X-Content-Type-Options "nosniff" always;
+              add_header X-Frame-Options "SAMEORIGIN" always;
+              add_header X-Permitted-Cross-Domain-Policies "none" always;
+              add_header X-Robots-Tag "noindex, nofollow" always;
+              fastcgi_hide_header X-Powered-By;
+
+              index index.php index.html /index.php$request_uri;
+
+              location = /robots.txt {
+                  allow all;
+                  log_not_found off;
+                  access_log off;
+              }
+
+              location ^~ /.well-known {
+                  location = /.well-known/carddav { return 301 /remote.php/dav/; }
+                  location = /.well-known/caldav { return 301 /remote.php/dav/; }
+                  return 301 /index.php$request_uri;
+              }
+
+              location ~ ^/(?:build|tests|config|lib|3rdparty|templates|data)(?:$|/) { return 404; }
+              location ~ ^/(?:\.|autotest|occ|issue|indie|db_|console) { return 404; }
+              location ~ ^/(?:composer\.(?:json|lock)|package(?:-lock)?\.json|core/shipped\.json)$ { return 404; }
+
+              location ~ \.php(?:$|/) {
+                  rewrite ^/(?!index|remote|public|cron|status|ocs\/v[12]|ocs-provider\/.+|core\/ajax\/update|updater\/.+|.+\/richdocumentscode(_arm64)?\/proxy) /index.php$request_uri;
+
+                  fastcgi_split_path_info ^(.+?\.php)(/.*)$;
+                  set $path_info $fastcgi_path_info;
+                  try_files $fastcgi_script_name =404;
+
+                  include /etc/nginx/fastcgi_params;
+                  fastcgi_pass php-handler;
+                  fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+                  fastcgi_param PATH_INFO $path_info;
+                  fastcgi_param HTTPS on;
+                  fastcgi_param modHeadersAvailable true;
+                  fastcgi_param front_controller_active true;
+                  fastcgi_request_buffering on;
+                  fastcgi_max_temp_file_size 0;
+              }
+
+              location ~ \.(?:css|js|mjs|svg|gif|ico|jpg|png|webp|wasm|tflite|map|ogg|flac|mp4|webm)$ {
+                  try_files $uri /index.php$request_uri;
+                  add_header Cache-Control "public, max-age=15778463$asset_immutable";
+                  add_header X-Content-Type-Options "nosniff" always;
+                  access_log off;
+              }
+
+              location ~ \.(?:otf|woff2?)$ {
+                  try_files $uri /index.php$request_uri;
+                  expires 7d;
+                  access_log off;
+              }
+
+              location /remote {
+                  return 301 /remote.php$request_uri;
+              }
+
+              location / {
+                  try_files $uri $uri/ /index.php$request_uri;
+              }
+          }
+
+    - name: Check combined Docker Compose configuration
+      ansible.builtin.command:
+        cmd: docker compose config --quiet
+        chdir: "{{ nextcloud_root }}"
+      changed_when: false
+
+    - name: Validate Nginx config in temporary container
+      ansible.builtin.command:
+        cmd: docker compose run --rm --no-deps --entrypoint nginx nginx -t
+        chdir: "{{ nextcloud_root }}"
+      changed_when: false
+
+    - name: Recreate only Nginx to attach shared volume
+      ansible.builtin.command:
+        cmd: docker compose up -d --no-deps nginx
+        chdir: "{{ nextcloud_root }}"
+      register: nginx_apply
+      changed_when: "'Recreated' in nginx_apply.stderr or 'Created' in nginx_apply.stderr or 'Recreated' in nginx_apply.stdout or 'Created' in nginx_apply.stdout"
+
+    - name: Reload Nginx configuration
+      ansible.builtin.command: docker compose exec -T nginx nginx -s reload
+      args:
+        chdir: "{{ nextcloud_root }}"
+      changed_when: true
+
+    - name: Display final container state
+      ansible.builtin.command:
+        cmd: docker compose ps
+        chdir: "{{ nextcloud_root }}"
+      register: final_status
+      changed_when: false
+
+    - name: Show containers
+      ansible.builtin.debug:
+        var: final_status.stdout_lines
