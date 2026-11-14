@@ -49,7 +49,7 @@ resource "proxmox_virtual_environment_vm" "monitoring" {
     user_account {
       username = var.vm_user
       keys = [
-        trimspace(file(pathexpand("~/.ssh/iac_ed25519.pub")))
+        trimspace(file(var.vm_ssh_key_path))
       ]
     }
   }
