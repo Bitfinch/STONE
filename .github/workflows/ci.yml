@@ -28,3 +28,20 @@ jobs:
 
       - name: Check OpenTofu formatting
         run: tofu fmt -check -recursive proxmox/
+      
+      - name: Install Ansible
+        run: pip install ansible-core
+
+      - name: Check Ansible syntax
+        run: |
+          for playbook in ansible/*.yml; do
+            ansible-playbook -i ansible/inventory.ini.example --syntax-check "$playbook"
+          done
+
+      - name: Initialize OpenTofu
+        working-directory: proxmox
+        run: tofu init -backend=false -input=false
+
+      - name: Validate OpenTofu
+        working-directory: proxmox
+        run: tofu validate -no-color
