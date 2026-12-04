@@ -1,0 +1,23 @@
+---
+- name: Issue TLS certificate for STONE services
+  hosts: srv_nextcloud
+  become: true
+
+  vars:
+    nextcloud_root: /opt/nextcloud
+
+  tasks:
+    - name: Issue Let's Encrypt certificate
+      ansible.builtin.command:
+        cmd: >-
+          docker run --rm
+          -v {{ nextcloud_root }}/acme-webroot:/var/www/certbot
+          -v {{ nextcloud_root }}/letsencrypt:/etc/letsencrypt
+          certbot/certbot:latest
+          certonly
+          --webroot
+          --webroot-path /var/www/certbot
+          --non-interactive
+          --cert-name {{ cert_domain }}
+          -d {{ cert_domain }}
+        creates: "{{ nextcloud_root }}/letsencrypt/live/{{ cert_domain }}/fullchain.pem"

@@ -1,18 +1,25 @@
 ---
-- name: Prepare monitoring server
-  hosts: srv_monitor
+- name: Prepare Ubuntu virtual machines
+  hosts: ubuntu_vms
   become: true
 
   tasks:
-    - name: Update Ubuntu
-      ansible.builtin.apt:
-        update_cache: true
-        upgrade: safe
-
     - name: Install base packages
       ansible.builtin.apt:
+        update_cache: true
+        lock_timeout: 180
         name:
           - qemu-guest-agent
           - curl
           - ca-certificates
         state: present
+
+    - name: Start QEMU Guest Agent
+      ansible.builtin.systemd:
+        name: qemu-guest-agent
+        state: started
+
+    - name: Update Ubuntu
+      ansible.builtin.apt:
+        upgrade: safe
+        lock_timeout: 180

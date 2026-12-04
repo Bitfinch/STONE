@@ -1,0 +1,8 @@
+---
+
+nextcloud_domain: "{{ stone_cloud }}"
+talk_domain: "{{ stone_talk }}"
+talk_http_port: 8081
+talk_turn_port: 3478
+talk_install_dir: "/opt/nextcloud-talk"
+talk_image: "ghcr.io/nextcloud-releases/aio-talk:latest"

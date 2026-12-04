@@ -1,0 +1,19 @@
+services:
+  talk:
+    image: "{{ talk_image }}"
+    container_name: nextcloud-talk-hpb
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "{{ talk_http_port }}:8081/tcp"
+      - "{{ talk_turn_port }}:{{ talk_turn_port }}/tcp"
+      - "{{ talk_turn_port }}:{{ talk_turn_port }}/udp"
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
