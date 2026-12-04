@@ -5,6 +5,7 @@
 
   vars:
     nextcloud_root: /opt/nextcloud
+    talk_upstream: "{{ hostvars['infra-talk01'].ansible_host }}:{{ hostvars['infra-talk01'].talk_http_port }}"
 
   tasks:
     - name: Confirm backend compose override exists
@@ -43,6 +44,12 @@
         replace: "services:\n  nginx:\n    volumes:\n      - nextcloud_html:/var/www/html:ro\n"
       when: nginx_override_status.rc != 0
 
+    - name: Check Talk TLS certificate
+      ansible.builtin.stat:
+        path: "{{ nextcloud_root }}/letsencrypt/live/{{ stone_talk }}/fullchain.pem"
+        follow: true
+      register: talk_certificate
+
     - name: Write full Nextcloud-compatible Nginx config
       ansible.builtin.copy:
         dest: "{{ nextcloud_root }}/nginx/default.conf"
@@ -62,7 +69,7 @@
 
           server {
               listen 80;
-              server_name {{ stone_cloud }};
+              server_name {{ stone_cloud }} {{ stone_talk }};
               server_tokens off;
 
               location ^~ /.well-known/acme-challenge/ {
@@ -167,6 +174,40 @@
                   try_files $uri $uri/ /index.php$request_uri;
               }
           }
+          {% if talk_certificate.stat.exists %}
+          map $http_upgrade $stone_talk_connection {
+              default upgrade;
+              '' close;
+          }
+
+          server {
+              listen 443 ssl;
+              http2 on;
+              server_name {{ stone_talk }};
+              server_tokens off;
+
+              ssl_certificate /etc/letsencrypt/live/{{ stone_talk }}/fullchain.pem;
+              ssl_certificate_key /etc/letsencrypt/live/{{ stone_talk }}/privkey.pem;
+              ssl_protocols TLSv1.2 TLSv1.3;
+
+              location / {
+                  proxy_pass http://{{ talk_upstream }};
+                  proxy_http_version 1.1;
+
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+                  proxy_set_header Upgrade $http_upgrade;
+                  proxy_set_header Connection $stone_talk_connection;
+
+                  proxy_read_timeout 3600s;
+                  proxy_send_timeout 3600s;
+                  proxy_buffering off;
+              }
+          }
+          {% endif %}
+
       register: nginx_config_changed
 
     - name: Check combined Docker Compose configuration

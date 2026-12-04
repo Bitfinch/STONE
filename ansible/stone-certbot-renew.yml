@@ -1,0 +1,77 @@
+---
+- name: Configure automatic TLS certificate renewal for STONE Nextcloud
+  hosts: srv_nextcloud
+  become: true
+
+  tasks:
+    - name: Verify that the existing Let's Encrypt certificate is present
+      ansible.builtin.stat:
+        path: /opt/nextcloud/letsencrypt/live/{{ stone_cloud }}/fullchain.pem
+        follow: true
+      register: stone_certificate
+
+    - name: Verify that the ACME webroot is present
+      ansible.builtin.stat:
+        path: /opt/nextcloud/acme-webroot
+      register: stone_acme_webroot
+
+    - name: Require existing certificate and ACME webroot
+      ansible.builtin.assert:
+        that:
+          - stone_certificate.stat.exists
+          - stone_acme_webroot.stat.isdir | default(false)
+        fail_msg: "Existing Certbot files were not found in /opt/nextcloud; do not create a new certificate yet."
+
+    - name: Install Certbot renewal systemd service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/stone-certbot-renew.service
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Renew Let's Encrypt certificate for STONE Nextcloud
+          Wants=network-online.target
+          Requires=docker.service
+          After=network-online.target docker.service
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/bin/docker run --rm -v /opt/nextcloud/acme-webroot:/var/www/certbot -v /opt/nextcloud/letsencrypt:/etc/letsencrypt certbot/certbot:latest renew --non-interactive --quiet
+          ExecStartPost=/usr/bin/docker exec nextcloud-nginx-1 nginx -s reload
+
+    - name: Install Certbot renewal systemd timer
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/stone-certbot-renew.timer
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Check STONE Nextcloud TLS certificate twice daily
+
+          [Timer]
+          OnCalendar=*-*-* 03,15:00:00
+          RandomizedDelaySec=30m
+          Persistent=true
+          Unit=stone-certbot-renew.service
+
+          [Install]
+          WantedBy=timers.target
+
+    - name: Enable and start automatic certificate renewal timer
+      ansible.builtin.systemd_service:
+        name: stone-certbot-renew.timer
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: Show renewal schedule
+      ansible.builtin.command:
+        cmd: systemctl list-timers --all stone-certbot-renew.timer --no-pager
+      register: stone_timer_status
+      changed_when: false
+
+    - name: Display renewal schedule
+      ansible.builtin.debug:
+        var: stone_timer_status.stdout_lines

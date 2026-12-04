@@ -1,0 +1,62 @@
+---
+- name: Deploy Nextcloud Talk HPB
+  hosts: srv_talk
+  become: true
+
+  vars:
+    talk_turn_secret: "{{ lookup('ansible.builtin.pipe', 'pass show nextcloud/talk/turn') | trim }}"
+    talk_signaling_secret: "{{ lookup('ansible.builtin.pipe', 'pass show nextcloud/talk/signaling') | trim }}"
+    talk_internal_secret: "{{ lookup('ansible.builtin.pipe', 'pass show nextcloud/talk/internal') | trim }}"
+
+  tasks:
+    - name: Create Talk directory
+      ansible.builtin.file:
+        path: "{{ talk_install_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0750"
+
+    - name: Deploy Docker Compose configuration
+      ansible.builtin.template:
+        src: talk-compose.yml.j2
+        dest: "{{ talk_install_dir }}/compose.yml"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Deploy Talk environment variables
+      ansible.builtin.copy:
+        dest: "{{ talk_install_dir }}/.env"
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          NC_DOMAIN={{ nextcloud_domain }}
+          TALK_HOST={{ talk_domain }}
+          TALK_PORT={{ talk_turn_port }}
+          TURN_SECRET={{ talk_turn_secret }}
+          SIGNALING_SECRET={{ talk_signaling_secret }}
+          INTERNAL_SECRET={{ talk_internal_secret }}
+      no_log: true
+
+    - name: Validate Docker Compose configuration
+      ansible.builtin.command:
+        cmd: docker compose config --quiet
+        chdir: "{{ talk_install_dir }}"
+      changed_when: false
+      no_log: true
+
+    - name: Start Talk HPB
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: "{{ talk_install_dir }}"
+
+    - name: Check Talk HPB availability
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ talk_http_port }}/api/v1/welcome"
+        status_code: 200
+      register: talk_health
+      until: talk_health.status == 200
+      retries: 30
+      delay: 5
