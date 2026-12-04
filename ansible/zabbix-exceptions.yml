@@ -1,0 +1,106 @@
+---
+- name: Apply STONE monitoring exceptions
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - group_vars/zabbix_exceptions.yml
+
+  vars:
+    api_url: "http://{{ stone_monitoring }}:8080/api_jsonrpc.php"
+
+  tasks:
+    - name: Read API token
+      ansible.builtin.set_fact:
+        api_token: "{{ lookup('pipe', 'pass show zabbix/ansible_api').splitlines() | first | trim }}"
+      no_log: true
+
+    - name: Manage monitoring exceptions
+      module_defaults:
+        ansible.builtin.uri:
+          url: "{{ api_url }}"
+          method: POST
+          body_format: json
+          return_content: true
+          timeout: 15
+          headers:
+            Authorization: "Bearer {{ api_token }}"
+
+      block:
+        - name: Get registered hosts
+          ansible.builtin.uri:
+            body:
+              jsonrpc: "2.0"
+              method: host.get
+              params:
+                output: [hostid, host]
+                filter:
+                  host: "{{ zabbix_disabled_items.keys() | list }}"
+              id: 1
+          register: zbx_hosts
+          failed_when: zbx_hosts.json.result is not defined
+          no_log: true
+
+        - name: Build host map
+          ansible.builtin.set_fact:
+            host_ids: >-
+              {{ dict(
+                zbx_hosts.json.result | map(attribute='host') |
+                zip(zbx_hosts.json.result | map(attribute='hostid'))
+              ) }}
+
+        - name: Validate hosts
+          ansible.builtin.assert:
+            that:
+              - item in host_ids
+          loop: "{{ zabbix_disabled_items.keys() | list }}"
+
+        - name: Find excluded items
+          ansible.builtin.uri:
+            body:
+              jsonrpc: "2.0"
+              method: item.get
+              params:
+                hostids:
+                  - "{{ host_ids[item.key] }}"
+                output: [itemid, key_, status]
+                filter:
+                  key_: "{{ item.value }}"
+              id: 2
+          loop: "{{ zabbix_disabled_items | dict2items }}"
+          register: excluded_items
+          failed_when: excluded_items.json.result is not defined
+          no_log: true
+
+        - name: Validate excluded items
+          ansible.builtin.assert:
+            that:
+              - item.json.result | length == item.item.value | length
+          loop: "{{ excluded_items.results }}"
+          loop_control:
+            label: "{{ item.item.key }}"
+
+        - name: Find enabled exceptions
+          ansible.builtin.set_fact:
+            items_to_disable: >-
+              {{ excluded_items.results |
+                 map(attribute='json.result') |
+                 flatten |
+                 selectattr('status', 'equalto', '0') |
+                 list }}
+
+        - name: Disable excluded items
+          ansible.builtin.uri:
+            body:
+              jsonrpc: "2.0"
+              method: item.update
+              params:
+                itemid: "{{ item.itemid }}"
+                status: 1
+              id: 3
+          loop: "{{ items_to_disable }}"
+          register: disabled_item
+          failed_when: disabled_item.json.result is not defined
+          changed_when: true
+          no_log: true

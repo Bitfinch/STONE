@@ -1,0 +1,2087 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: 19b9076083f144fbbdd9dd855ce64852
+      template: 'STONE Docker Active'
+      name: 'STONE Docker Active'
+      description: 'Docker monitoring via Zabbix Agent 2 active checks'
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 50c07c16c1f84919a09785b0ded1905c
+          name: Architecture
+          type: DEPENDENT
+          key: docker.architecture
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Architecture
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: os
+        - uuid: 1287392f98f9456998a542768ebe4524
+          name: 'Cgroup driver'
+          type: DEPENDENT
+          key: docker.cgroup_driver
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.CgroupDriver
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: os
+        - uuid: aeb883963a7e455fa59636417f389a9f
+          name: 'Get containers'
+          type: ZABBIX_ACTIVE
+          key: docker.containers
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 2bfdabf0990b43aabb377869de90ceaf
+          name: 'Containers paused'
+          type: DEPENDENT
+          key: docker.containers.paused
+          delay: '0'
+          description: 'Total number of containers paused on this host.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ContainersPaused
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: containers
+        - uuid: 85c35b30470b49eea7dbd21f099ed599
+          name: 'Containers running'
+          type: DEPENDENT
+          key: docker.containers.running
+          delay: '0'
+          description: 'Total number of containers running on this host.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ContainersRunning
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: containers
+        - uuid: 2c3caef3a726462e98acee9644d624d6
+          name: 'Containers stopped'
+          type: DEPENDENT
+          key: docker.containers.stopped
+          delay: '0'
+          description: 'Total number of containers stopped on this host.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ContainersStopped
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: containers
+        - uuid: 0ea99fa13f614922ab67b06d716be24e
+          name: 'Containers total'
+          type: DEPENDENT
+          key: docker.containers.total
+          delay: '0'
+          description: 'Total number of containers on this host.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Containers
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: containers
+        - uuid: 18e51c0430514fe1b7da1b7ec6175b92
+          name: 'Containers size'
+          type: DEPENDENT
+          key: docker.containers_size
+          delay: '0'
+          units: B
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.Containers[*].SizeRw.sum()'
+          master_item:
+            key: docker.data_usage
+          tags:
+            - tag: component
+              value: containers
+            - tag: component
+              value: storage
+        - uuid: ad77e8094cfe410a9c67fd383c5201ee
+          name: 'CPU CFS Period enabled'
+          type: DEPENDENT
+          key: docker.cpu_cfs_period.enabled
+          delay: '0'
+          description: 'https://docs.docker.com/config/containers/resource_constraints/#configure-the-default-cfs-scheduler'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.CpuCfsPeriod
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: a5d3e0c58f64456bb017be311dc2d6bf
+          name: 'CPU CFS Quota enabled'
+          type: DEPENDENT
+          key: docker.cpu_cfs_quota.enabled
+          delay: '0'
+          description: 'https://docs.docker.com/config/containers/resource_constraints/#configure-the-default-cfs-scheduler'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.CpuCfsQuota
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: cbbb5071f9f3462db6f662c62e4a3ced
+          name: 'CPU Set enabled'
+          type: DEPENDENT
+          key: docker.cpu_set.enabled
+          delay: '0'
+          description: 'https://docs.docker.com/config/containers/resource_constraints/#configure-the-default-cfs-scheduler'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.CPUSet
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: 233de4f8b2954d65975d543cc9a6ff11
+          name: 'CPU Shares enabled'
+          type: DEPENDENT
+          key: docker.cpu_shares.enabled
+          delay: '0'
+          description: 'https://docs.docker.com/config/containers/resource_constraints/#configure-the-default-cfs-scheduler'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.CPUShares
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: cc01d93ed1cc4c62ba5ea63ef0dc8ac7
+          name: 'Get data_usage'
+          type: ZABBIX_ACTIVE
+          key: docker.data_usage
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: a338203c50a945719ef1cae28b8617aa
+          name: 'Debug enabled'
+          type: DEPENDENT
+          key: docker.debug.enabled
+          delay: '0'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Debug
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: application
+        - uuid: c96e1fef3e3945a492da7a5fb8210b0f
+          name: 'Default runtime'
+          type: DEPENDENT
+          key: docker.default_runtime
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.DefaultRuntime
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: application
+        - uuid: 67b9e3bc09e74576a1c9f69e1432c30e
+          name: 'Storage driver'
+          type: DEPENDENT
+          key: docker.driver
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          description: |
+            Docker storage driver.
+            https://docs.docker.com/storage/storagedriver/
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Driver
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: storage
+        - uuid: 20325239afdb4e688c716ecb5e82a473
+          name: Goroutines
+          type: DEPENDENT
+          key: docker.goroutines
+          delay: '0'
+          description: 'Number of goroutines.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.NGoroutines
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: system
+        - uuid: 29fd981444514e9a9ebf3cbb23717679
+          name: 'Get images'
+          type: ZABBIX_ACTIVE
+          key: docker.images
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: dd9bb340cb934136b48bef869ff2f688
+          name: 'Images available'
+          type: DEPENDENT
+          key: docker.images.top_level
+          delay: '0'
+          description: 'Number of top-level images.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.length()
+          master_item:
+            key: docker.images
+          tags:
+            - tag: component
+              value: images
+        - uuid: 122ee6cb05c6456cb4e2031ddc150166
+          name: 'Images total'
+          type: DEPENDENT
+          key: docker.images.total
+          delay: '0'
+          description: 'Number of images with intermediate image layers.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Images
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: images
+        - uuid: 09754acf889d4c568c1d01122cd816e3
+          name: 'Images size'
+          type: DEPENDENT
+          key: docker.images_size
+          delay: '0'
+          units: B
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.Images[*].Size.sum()'
+          master_item:
+            key: docker.data_usage
+          tags:
+            - tag: component
+              value: images
+            - tag: component
+              value: storage
+        - uuid: df1f94baf1b540ec8950e97a953c1d00
+          name: 'Get info'
+          type: ZABBIX_ACTIVE
+          key: docker.info
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 6a5d1ae55d5a42e9b9743a0fb34dc3d8
+          name: 'IPv4 Forwarding enabled'
+          type: DEPENDENT
+          key: docker.ipv4_forwarding.enabled
+          delay: '0'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.IPv4Forwarding
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: network
+        - uuid: 92b69680645a41c2be56f30373799f9e
+          name: 'Kernel memory enabled'
+          type: DEPENDENT
+          key: docker.kernel_mem.enabled
+          delay: '0'
+          status: DISABLED
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.KernelMemory
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 7aab0b8afd8346bc9f71bacf10f8cd0b
+          name: 'Kernel memory TCP enabled'
+          type: DEPENDENT
+          key: docker.kernel_mem_tcp.enabled
+          delay: '0'
+          status: DISABLED
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.KernelMemoryTCP
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 38ae8f15442e4b908ad69594c3ec2534
+          name: 'Kernel version'
+          type: DEPENDENT
+          key: docker.kernel_version
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.KernelVersion
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: system
+        - uuid: 212a1ac98434456490fc78cff58974da
+          name: 'Layers size'
+          type: DEPENDENT
+          key: docker.layers_size
+          delay: '0'
+          units: B
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.LayersSize
+          master_item:
+            key: docker.data_usage
+          tags:
+            - tag: component
+              value: storage
+        - uuid: ea13b464524e4396b5d2542063ea9d87
+          name: 'Live restore enabled'
+          type: DEPENDENT
+          key: docker.live_restore.enabled
+          delay: '0'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.LiveRestoreEnabled
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: application
+        - uuid: a1da730ff0804c2e997aa0191b72cc8a
+          name: 'Logging driver'
+          type: DEPENDENT
+          key: docker.logging_driver
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.LoggingDriver
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: application
+        - uuid: 4d8fe9f973504e53b57d9f7477866ef9
+          name: 'Memory total'
+          type: DEPENDENT
+          key: docker.mem.total
+          delay: '0'
+          units: B
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.MemTotal
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 470fb0c1a0ea4a23b52ff36b6975c31f
+          name: 'Memory limit enabled'
+          type: DEPENDENT
+          key: docker.mem_limit.enabled
+          delay: '0'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.MemoryLimit
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 6dd1358d82054e079bf2c4c2777e2b30
+          name: Name
+          type: DEPENDENT
+          key: docker.name
+          delay: '0'
+          history: 1h
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.Name
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 6c5271dead3642759263a18620575ff3
+              expression: 'nodata(/STONE Docker Active/docker.name,30m)=1'
+              name: 'Docker: Failed to fetch info data'
+              event_name: 'Docker: Failed to fetch info data (or no data for 30m)'
+              priority: WARNING
+              description: 'Zabbix has not received data for items for the last 30 minutes.'
+              manual_close: 'YES'
+              dependencies:
+                - name: 'Docker: Service is down'
+                  expression: 'last(/STONE Docker Active/docker.ping)=0'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: 899889d6551147e6a6943f5ae7df902d
+          name: NCPU
+          type: DEPENDENT
+          key: docker.ncpu
+          delay: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.NCPU
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: 3d99dd0da7ef4798a38a3bd21177c877
+          name: 'NEvents listener'
+          type: DEPENDENT
+          key: docker.nevents_listener
+          delay: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.NEventsListener
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: application
+        - uuid: af08e713e5d94cf7a849f706c43b0e12
+          name: Nfd
+          type: DEPENDENT
+          key: docker.nfd
+          delay: '0'
+          description: 'Number of used File Descriptors.'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.NFd
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: os
+        - uuid: 239891bb94a4443389fb3e397074200b
+          name: 'OomKill disabled'
+          type: DEPENDENT
+          key: docker.oomkill.disabled
+          delay: '0'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.OomKillDisable
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: system
+        - uuid: 808702473fe74d3f806157b2d1c93cec
+          name: 'Operating system'
+          type: DEPENDENT
+          key: docker.operating_system
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.OperatingSystem
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: os
+        - uuid: 4e1b9bd607f24d6e9c496e82d8eba3aa
+          name: 'OS type'
+          type: DEPENDENT
+          key: docker.os_type
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.OSType
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: os
+        - uuid: cdc9878cd8484a1ca2f43a21176242a2
+          name: 'Pids limit enabled'
+          type: DEPENDENT
+          key: docker.pids_limit.enabled
+          delay: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.PidsLimit
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: system
+        - uuid: e48c0192981a4a7cb03ddb874bfb1282
+          name: Ping
+          type: ZABBIX_ACTIVE
+          key: docker.ping
+          valuemap:
+            name: 'Service state'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          tags:
+            - tag: component
+              value: application
+            - tag: component
+              value: health
+          triggers:
+            - uuid: da62e796a7614591ad4cce544f4ddb9e
+              expression: 'last(/STONE Docker Active/docker.ping)=0'
+              name: 'Docker: Service is down'
+              priority: AVERAGE
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: 5441f045a5714d8489b9ca2e49a917e3
+          name: 'Docker root dir'
+          type: DEPENDENT
+          key: docker.root_dir
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.DockerRootDir
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: system
+        - uuid: 511f98c56d1a4bb99f3c771afc46e8d0
+          name: 'Server version'
+          type: DEPENDENT
+          key: docker.server_version
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.ServerVersion
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: application
+          triggers:
+            - uuid: 8b5e0c386bf84395a0ce4cacd3a0ce06
+              expression: 'last(/STONE Docker Active/docker.server_version,#1)<>last(/STONE Docker Active/docker.server_version,#2) and length(last(/STONE Docker Active/docker.server_version))>0'
+              name: 'Docker: Version has changed'
+              event_name: 'Docker: Version has changed (new version: {ITEM.VALUE})'
+              priority: INFO
+              description: 'Docker version has changed. Acknowledge to close the problem manually.'
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: ead1d4f15f84448c8396748377f4e200
+          name: 'Swap limit enabled'
+          type: DEPENDENT
+          key: docker.swap_limit.enabled
+          delay: '0'
+          valuemap:
+            name: 'Docker flag'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.SwapLimit
+            - type: BOOL_TO_DECIMAL
+              parameters:
+                - ''
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1d
+          master_item:
+            key: docker.info
+          tags:
+            - tag: component
+              value: memory
+            - tag: component
+              value: storage
+        - uuid: 8639ce6c58d64560b9efc8cfe9d7dc15
+          name: 'Volumes size'
+          type: DEPENDENT
+          key: docker.volumes_size
+          delay: '0'
+          units: B
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var data = JSON.parse(value);
+                  if (data.Volumes === null) return 0;
+                  if (!Array.isArray(data.Volumes)) throw "Invalid Volumes data";
+                  var total = 0;
+                  for (var i = 0; i < data.Volumes.length; i++) {
+                    var usage = data.Volumes[i].UsageData;
+                    if (!usage || typeof usage.Size !== "number" || usage.Size < 0) throw "Volume size unavailable";
+                    total += usage.Size;
+                  }
+                  return total;
+          master_item:
+            key: docker.data_usage
+          tags:
+            - tag: component
+              value: storage
+      discovery_rules:
+        - uuid: 97ac8b3a84ef48a091409a16dc236a4b
+          name: 'Containers discovery'
+          type: ZABBIX_ACTIVE
+          key: 'docker.containers.discovery[false]'
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#NAME}'
+                value: '{$DOCKER.LLD.FILTER.CONTAINER.MATCHES}'
+                formulaid: A
+              - macro: '{#NAME}'
+                value: '{$DOCKER.LLD.FILTER.CONTAINER.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+                formulaid: B
+          description: |
+            Discovery of containers metrics.
+
+            Parameter:
+            true  - Returns all containers
+            false - Returns only running containers
+          item_prototypes:
+            - uuid: 8e43ab964463406aba331818b9f2c1e7
+              name: 'Container {#NAME}: Created'
+              type: DEPENDENT
+              key: 'docker.container_info.created["{#NAME}"]'
+              delay: '0'
+              units: unixtime
+              valuemap:
+                name: 'Docker date format'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var input = JSON.parse(value);
+                        return truncatedTimestamp = Math.floor(Date.parse(input.Created) / 1000) || -1;
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: e34a6adf20f5434a90a67c49430026a2
+              name: 'Container {#NAME}: Finished at'
+              type: DEPENDENT
+              key: 'docker.container_info.finished["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: unixtime
+              description: 'Time at which the container last terminated.'
+              valuemap:
+                name: 'Docker date format'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var input = JSON.parse(value);
+                        return truncatedTimestamp = Math.floor(Date.parse(input.State.FinishedAt) / 1000) || -1;
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 0e8d1d1363d24569bb93c3491d1e9f43
+              name: 'Container {#NAME}: Image'
+              type: DEPENDENT
+              key: 'docker.container_info.image["{#NAME}"]'
+              delay: '0'
+              value_type: CHAR
+              trends: '0'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[?(@.Names[0] == "{#NAME}")].Image.first()'
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: docker.containers
+              tags:
+                - tag: component
+                  value: images
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 9409f272889c48f081007d81d73c5e74
+              name: 'Container {#NAME}: Restart count'
+              type: DEPENDENT
+              key: 'docker.container_info.restart_count["{#NAME}"]'
+              delay: '0'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.RestartCount
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 9b09c1b3a90943c7adcc384b40477272
+              name: 'Container {#NAME}: Started at'
+              type: DEPENDENT
+              key: 'docker.container_info.started["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: unixtime
+              valuemap:
+                name: 'Docker date format'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var input = JSON.parse(value);
+                        return truncatedTimestamp = Math.floor(Date.parse(input.State.StartedAt) / 1000) || -1;
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 921eb301c39f45f4a258fc43e8d57b9d
+              name: 'Container {#NAME}: Dead'
+              type: DEPENDENT
+              key: 'docker.container_info.state.dead["{#NAME}"]'
+              delay: '0'
+              valuemap:
+                name: 'Docker flag'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.Dead
+                - type: BOOL_TO_DECIMAL
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 9c8631c7cc0c47619db092200888a700
+              name: 'Container {#NAME}: Error'
+              type: DEPENDENT
+              key: 'docker.container_info.state.error["{#NAME}"]'
+              delay: '0'
+              value_type: CHAR
+              trends: '0'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.Error
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 90dcf087bd6d44de80cfdf6687111aae
+                  expression: 'last(/STONE Docker Active/docker.container_info.state.error["{#NAME}"],#1)<>last(/STONE Docker Active/docker.container_info.state.error["{#NAME}"],#2) and length(last(/STONE Docker Active/docker.container_info.state.error["{#NAME}"]))>0'
+                  name: 'Docker: Container {#NAME}: An error has occurred in the container'
+                  event_name: 'Docker: Container {#NAME}: Version has changed (new version: {ITEM.VALUE})'
+                  priority: WARNING
+                  description: 'Container {#NAME} has an error. Acknowledge to close the problem manually.'
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: notice
+            - uuid: 6ba6237b35b44a34b81de4628db8e818
+              name: 'Container {#NAME}: Exit code'
+              type: DEPENDENT
+              key: 'docker.container_info.state.exitcode["{#NAME}"]'
+              delay: '0'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.ExitCode
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 6df1642ae6904aecba5d2d2103f88768
+              name: 'Container {#NAME}: Health failing streak'
+              type: DEPENDENT
+              key: 'docker.container_info.state.health.failing["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.Health.FailingStreak
+                  error_handler: DISCARD_VALUE
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 90401cbddf514a96a4cf6415a1fc9931
+              name: 'Container {#NAME}: Health status'
+              type: DEPENDENT
+              key: 'docker.container_info.state.health["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              description: 'Container''s `HEALTHCHECK`.'
+              valuemap:
+                name: 'Docker container health state'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var input = JSON.parse(value);
+                      if (typeof input.State.Health !== 'object' || typeof input.State.Health === 'undefined') {
+                        return 4;
+                      }
+                        return (['starting', 'unhealthy', 'healthy', 'none'].indexOf(input.State.Health.Status) + 1);
+                - type: IN_RANGE
+                  parameters:
+                    - '1'
+                    - '4'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '4'
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: d900bf0e19e94464b3cc9daded34d6cf
+                  expression: 'count(/STONE Docker Active/docker.container_info.state.health["{#NAME}"],2m,,2)>=2'
+                  name: 'Docker: Container {#NAME}: Health state container is unhealthy'
+                  opdata: '{ITEM.LASTVALUE1}'
+                  priority: HIGH
+                  description: 'Container health state is unhealthy.'
+                  tags:
+                    - tag: scope
+                      value: availability
+            - uuid: 6240c762528f41c19ed7d47d6469d239
+              name: 'Container {#NAME}: OOMKilled'
+              type: DEPENDENT
+              key: 'docker.container_info.state.oomkilled["{#NAME}"]'
+              delay: '0'
+              valuemap:
+                name: 'Docker flag'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.OOMKilled
+                - type: BOOL_TO_DECIMAL
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 697c23e5c7e04f56a98f1942504c0c90
+              name: 'Container {#NAME}: Paused'
+              type: DEPENDENT
+              key: 'docker.container_info.state.paused["{#NAME}"]'
+              delay: '0'
+              valuemap:
+                name: 'Docker flag'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.Paused
+                - type: BOOL_TO_DECIMAL
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 52be8f761483451191b596968917999b
+              name: 'Container {#NAME}: Pid'
+              type: DEPENDENT
+              key: 'docker.container_info.state.pid["{#NAME}"]'
+              delay: '0'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.Pid
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 47e69f2c7829496eb48118e68285815a
+              name: 'Container {#NAME}: Restarting'
+              type: DEPENDENT
+              key: 'docker.container_info.state.restarting["{#NAME}"]'
+              delay: '0'
+              valuemap:
+                name: 'Docker flag'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.Restarting
+                - type: BOOL_TO_DECIMAL
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 9a34f60f2b904ba7a166cd77f6b17ee8
+              name: 'Container {#NAME}: Running'
+              type: DEPENDENT
+              key: 'docker.container_info.state.running["{#NAME}"]'
+              delay: '0'
+              valuemap:
+                name: 'Docker flag'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.Running
+                - type: BOOL_TO_DECIMAL
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 00566ce0987941b79661a469d089bfa0
+              name: 'Container {#NAME}: Status'
+              type: DEPENDENT
+              key: 'docker.container_info.state.status["{#NAME}"]'
+              delay: '0'
+              value_type: CHAR
+              trends: '0'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.State.Status
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: 'docker.container_info["{#NAME}",full]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 613b77ab2c4448c3bea1ad2f896146b9
+              name: 'Container {#NAME}: Get info'
+              type: ZABBIX_ACTIVE
+              key: 'docker.container_info["{#NAME}",full]'
+              history: '0'
+              value_type: CHAR
+              trends: '0'
+              description: 'Returns low-level information about a container.'
+              tags:
+                - tag: component
+                  value: raw
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 6ccd0ac96a70473f8cbf067f9a260671
+              name: 'Container {#NAME}: CPU percent usage'
+              type: DEPENDENT
+              key: 'docker.container_stats.cpu_pct_usage["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: '%'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.cpu_stats.cpu_usage.percent_usage
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: cpu
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 12ac8bbf2a8244e3863b88865713c31c
+              name: 'Container {#NAME}: CPU kernelmode usage per second'
+              type: DEPENDENT
+              key: 'docker.container_stats.cpu_usage.kernel.rate["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: s
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.cpu_stats.cpu_usage.usage_in_kernelmode
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '1.0E-9'
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: cpu
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 7aaae8fe54774d089a2ca97b1ef274fc
+              name: 'Container {#NAME}: Throttled periods'
+              type: DEPENDENT
+              key: 'docker.container_stats.cpu_usage.throttled_periods["{#NAME}"]'
+              delay: '0'
+              description: 'Number of periods when the container hits its throttling limit.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.cpu_stats.throttling_data.throttled_periods
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: cpu
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 93b5160ef2984361b72fcece38aa4ffc
+              name: 'Container {#NAME}: Throttled time'
+              type: DEPENDENT
+              key: 'docker.container_stats.cpu_usage.throttled_time["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: s
+              description: 'Aggregate time the container was throttled for in nanoseconds.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.cpu_stats.throttling_data.throttled_time
+                - type: MULTIPLIER
+                  parameters:
+                    - '1.0E-9'
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: cpu
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 762165d6e13943759c1f9506da629d77
+              name: 'Container {#NAME}: Throttling periods'
+              type: DEPENDENT
+              key: 'docker.container_stats.cpu_usage.throttling_periods["{#NAME}"]'
+              delay: '0'
+              description: 'Number of periods with throttling active.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.cpu_stats.throttling_data.periods
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: cpu
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 2c477aa12f674c38a32471a8f36b444b
+              name: 'Container {#NAME}: CPU total usage per second'
+              type: DEPENDENT
+              key: 'docker.container_stats.cpu_usage.total.rate["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: s
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.cpu_stats.cpu_usage.total_usage
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '1.0E-9'
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: cpu
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 509a89cacfcf43c6bdbc1f58e96f1dd9
+              name: 'Container {#NAME}: CPU usermode usage per second'
+              type: DEPENDENT
+              key: 'docker.container_stats.cpu_usage.user.rate["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: s
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.cpu_stats.cpu_usage.usage_in_usermode
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '1.0E-9'
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: cpu
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 29057b6ff0404f1faed6d0def861bee8
+              name: 'Container {#NAME}: Memory commit bytes'
+              type: DEPENDENT
+              key: 'docker.container_stats.memory.commit_bytes["{#NAME}"]'
+              delay: '0'
+              units: B
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.memory_stats.commitbytes
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 708a1893be9a4328be38a77459ef66f8
+              name: 'Container {#NAME}: Memory commit peak bytes'
+              type: DEPENDENT
+              key: 'docker.container_stats.memory.commit_peak_bytes["{#NAME}"]'
+              delay: '0'
+              units: B
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.memory_stats.commitpeakbytes
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 356656f6056c4d538a53e2888fbd7794
+              name: 'Container {#NAME}: Memory maximum usage'
+              type: DEPENDENT
+              key: 'docker.container_stats.memory.max_usage["{#NAME}"]'
+              delay: '0'
+              units: B
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.memory_stats.max_usage
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: cb7921fd6b0f4856a38684c3b47d91af
+              name: 'Container {#NAME}: Memory private working set'
+              type: DEPENDENT
+              key: 'docker.container_stats.memory.private_working_set["{#NAME}"]'
+              delay: '0'
+              units: B
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.memory_stats.privateworkingset
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: ab2d9c9705994b57812127f9f889da45
+              name: 'Container {#NAME}: Memory usage active'
+              type: CALCULATED
+              key: 'docker.container_stats.memory.usage_active["{#NAME}"]'
+              value_type: FLOAT
+              units: B
+              params: 'last(//docker.container_stats.memory.usage_total["{#NAME}"]) - last(//docker.container_stats.memory.usage_inactive["{#NAME}"])'
+              description: 'Calculates the active memory usage of the container.'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 5474dd0dd72240108e8d977b90a02d3a
+              name: 'Container {#NAME}: Memory usage inactive'
+              type: DEPENDENT
+              key: 'docker.container_stats.memory.usage_inactive["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: B
+              description: 'Gets the inactive memory usage of the container.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.memory_stats.stats.inactive_file
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: f46a98475ebd4fc3a056f559a931076b
+              name: 'Container {#NAME}: Memory usage total'
+              type: DEPENDENT
+              key: 'docker.container_stats.memory.usage_total["{#NAME}"]'
+              delay: '0'
+              units: B
+              description: 'Gets the total memory usage (inactive, active) from the container.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.memory_stats.usage
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: cdfded75f407424b970fb011686152b6
+              name: 'Container {#NAME}: Online CPUs'
+              type: DEPENDENT
+              key: 'docker.container_stats.online_cpus["{#NAME}"]'
+              delay: '0'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.cpu_stats.online_cpus
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: cpu
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 561b94347c0949cfb72dcf52195ccaf6
+              name: 'Container {#NAME}: Current PIDs count'
+              type: DEPENDENT
+              key: 'docker.container_stats.pids_stats.current["{#NAME}"]'
+              delay: '0'
+              description: 'Current number of PIDs the container has created.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.pids_stats.current
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: system
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: eb75092eb67f478c9d0a706d817c4d8b
+              name: 'Container {#NAME}: Get stats'
+              type: ZABBIX_ACTIVE
+              key: 'docker.container_stats["{#NAME}"]'
+              history: '0'
+              value_type: CHAR
+              trends: '0'
+              description: 'Gets container stats based on resource usage.'
+              tags:
+                - tag: component
+                  value: raw
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 7020a47f24e541c6bd58773eef0dcd0e
+              name: 'Container {#NAME}: Networks bytes received per second'
+              type: DEPENDENT
+              key: 'docker.networks.rx_bytes["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: B
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.networks[*].rx_bytes.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: network
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: bee7f8ada0fe4514af263ccf151c91b6
+              name: 'Container {#NAME}: Networks incoming packets dropped per second'
+              type: DEPENDENT
+              key: 'docker.networks.rx_dropped["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.networks[*].rx_dropped.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: network
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 8cb027df6d4c4fa5a1b3356263bc44cd
+              name: 'Container {#NAME}: Networks errors received per second'
+              type: DEPENDENT
+              key: 'docker.networks.rx_errors["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.networks[*].rx_errors.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: network
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: ca017ea4cf004ba18e088fce0f01cfdd
+              name: 'Container {#NAME}: Networks packets received per second'
+              type: DEPENDENT
+              key: 'docker.networks.rx_packets["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.networks[*].rx_packets.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: network
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: edbeffd60d614d169ff895c549849721
+              name: 'Container {#NAME}: Networks bytes sent per second'
+              type: DEPENDENT
+              key: 'docker.networks.tx_bytes["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              units: B
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.networks[*].tx_bytes.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: network
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: d8451fea29824e54a1ff860bd128c2bc
+              name: 'Container {#NAME}: Networks outgoing packets dropped per second'
+              type: DEPENDENT
+              key: 'docker.networks.tx_dropped["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.networks[*].tx_dropped.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: network
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: 6a40861eadc64e889b460415f2080602
+              name: 'Container {#NAME}: Networks errors sent per second'
+              type: DEPENDENT
+              key: 'docker.networks.tx_errors["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.networks[*].tx_errors.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: network
+                - tag: container
+                  value: '{#NAME}'
+            - uuid: ea695cf87aad4a508d4eef8a4ede1d76
+              name: 'Container {#NAME}: Networks packets sent per second'
+              type: DEPENDENT
+              key: 'docker.networks.tx_packets["{#NAME}"]'
+              delay: '0'
+              value_type: FLOAT
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.networks[*].tx_packets.sum()'
+                  error_handler: CUSTOM_VALUE
+                  error_handler_params: '0'
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              master_item:
+                key: 'docker.container_stats["{#NAME}"]'
+              tags:
+                - tag: component
+                  value: network
+                - tag: container
+                  value: '{#NAME}'
+          trigger_prototypes:
+            - uuid: f6227e399cf64262b5ec47acb1eaf06d
+              expression: 'last(/STONE Docker Active/docker.container_info.state.exitcode["{#NAME}"])>0 and last(/STONE Docker Active/docker.container_info.state.running["{#NAME}"])=0'
+              name: 'Docker: Container {#NAME}: Container has been stopped with error code'
+              opdata: 'Exit code: {ITEM.LASTVALUE1}'
+              priority: AVERAGE
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: availability
+          graph_prototypes:
+            - uuid: 5ce08599e2a44498a25c84a11fb374fc
+              name: 'Container {#NAME}: CPU usage'
+              type: STACKED
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.container_stats.cpu_usage.kernel.rate["{#NAME}"]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.container_stats.cpu_usage.user.rate["{#NAME}"]'
+                - sortorder: '2'
+                  color: 00611C
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.container_stats.cpu_usage.total.rate["{#NAME}"]'
+            - uuid: aa4fb33e13b64139a1f5c6508b1c50bb
+              name: 'Container {#NAME}: Memory usage'
+              graph_items:
+                - drawtype: GRADIENT_LINE
+                  color: 199C0D
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.container_stats.memory.usage_total["{#NAME}"]'
+                - sortorder: '1'
+                  drawtype: GRADIENT_LINE
+                  color: F63100
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.container_stats.memory.max_usage["{#NAME}"]'
+            - uuid: c3fd9151116f4f89be859c6925b57c71
+              name: 'Container {#NAME}: Network packets'
+              graph_items:
+                - drawtype: BOLD_LINE
+                  color: 199C0D
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.networks.rx_packets["{#NAME}"]'
+                - sortorder: '1'
+                  drawtype: BOLD_LINE
+                  color: F63100
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.networks.tx_packets["{#NAME}"]'
+                - sortorder: '2'
+                  drawtype: BOLD_LINE
+                  color: 00611C
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.networks.rx_errors["{#NAME}"]'
+                - sortorder: '3'
+                  drawtype: BOLD_LINE
+                  color: F7941D
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.networks.tx_errors["{#NAME}"]'
+                - sortorder: '4'
+                  drawtype: BOLD_LINE
+                  color: FC6EA3
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.networks.rx_dropped["{#NAME}"]'
+                - sortorder: '5'
+                  drawtype: BOLD_LINE
+                  color: 6C59DC
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.networks.tx_dropped["{#NAME}"]'
+            - uuid: 221cb02df2fb4cb1bb62808ef4afe5fc
+              name: 'Container {#NAME}: Network traffic'
+              graph_items:
+                - drawtype: BOLD_LINE
+                  color: 199C0D
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.networks.rx_bytes["{#NAME}"]'
+                - sortorder: '1'
+                  drawtype: BOLD_LINE
+                  color: F63100
+                  item:
+                    host: 'STONE Docker Active'
+                    key: 'docker.networks.tx_bytes["{#NAME}"]'
+        - uuid: 7042b53f4e6b48dea63c696b99353f62
+          name: 'Images discovery'
+          type: ZABBIX_ACTIVE
+          key: docker.images.discovery
+          delay: 15m
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#NAME}'
+                value: '{$DOCKER.LLD.FILTER.IMAGE.MATCHES}'
+                formulaid: A
+              - macro: '{#NAME}'
+                value: '{$DOCKER.LLD.FILTER.IMAGE.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+                formulaid: B
+          description: 'Discovery of images metrics.'
+          item_prototypes:
+            - uuid: 682870386e8f44b19b675204e14df512
+              name: 'Image {#NAME}: Created'
+              type: DEPENDENT
+              key: 'docker.image.created["{#ID}"]'
+              delay: '0'
+              units: unixtime
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[?(@.Id == "{#ID}")].Created.first()'
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: docker.images
+              tags:
+                - tag: component
+                  value: system
+                - tag: image
+                  value: '{#NAME}'
+            - uuid: caead8d2c2624ae19090e78b0488a5a0
+              name: 'Image {#NAME}: Size'
+              type: DEPENDENT
+              key: 'docker.image.size["{#ID}"]'
+              delay: '0'
+              units: B
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$[?(@.Id == "{#ID}")].Size.first()'
+              master_item:
+                key: docker.images
+              tags:
+                - tag: component
+                  value: storage
+                - tag: image
+                  value: '{#NAME}'
+      tags:
+        - tag: class
+          value: software
+        - tag: target
+          value: docker
+      macros:
+        - macro: '{$DOCKER.LLD.FILTER.CONTAINER.MATCHES}'
+          value: '.*'
+          description: 'Filter of discoverable containers.'
+        - macro: '{$DOCKER.LLD.FILTER.CONTAINER.NOT_MATCHES}'
+          value: CHANGE_IF_NEEDED
+          description: 'Filter to exclude discovered containers.'
+        - macro: '{$DOCKER.LLD.FILTER.IMAGE.MATCHES}'
+          value: '.*'
+          description: 'Filter of discoverable images.'
+        - macro: '{$DOCKER.LLD.FILTER.IMAGE.NOT_MATCHES}'
+          value: CHANGE_IF_NEEDED
+          description: 'Filter to exclude discovered images.'
+      dashboards:
+        - uuid: 3165f84c6ef8426ea3170cb2d03394bc
+          name: 'Docker overview'
+          pages:
+            - widgets:
+                - type: graph
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'STONE Docker Active'
+                        name: 'Docker: Containers'
+                    - type: STRING
+                      name: reference
+                      value: AAAAA
+                - type: graph
+                  'y': '5'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'STONE Docker Active'
+                        name: 'Docker: Memory total'
+                    - type: STRING
+                      name: reference
+                      value: AAAAC
+                - type: graph
+                  'y': '10'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'STONE Docker Active'
+                        name: 'Docker: Images'
+                    - type: STRING
+                      name: reference
+                      value: AAAAE
+                - type: graph
+                  x: '36'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'STONE Docker Active'
+                        name: 'Docker: Size'
+                    - type: STRING
+                      name: reference
+                      value: AAAAB
+                - type: graph
+                  x: '36'
+                  'y': '5'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'STONE Docker Active'
+                        name: 'Docker: Goroutines'
+                    - type: STRING
+                      name: reference
+                      value: AAAAD
+      valuemaps:
+        - uuid: d5736b4c8bfb47be8b1d74adf0739c94
+          name: 'Docker container health state'
+          mappings:
+            - value: '1'
+              newvalue: starting
+            - value: '2'
+              newvalue: unhealthy
+            - value: '3'
+              newvalue: healthy
+            - value: '4'
+              newvalue: none
+        - uuid: 1026eccc6ff84db8aa9e27331a66e804
+          name: 'Docker date format'
+          mappings:
+            - value: '-1'
+              newvalue: 'Error parsing date'
+            - value: '-62135596800'
+              newvalue: 'Null time'
+        - uuid: 320671371d1a423fb5930c144e760ee0
+          name: 'Docker flag'
+          mappings:
+            - value: '0'
+              newvalue: 'False'
+            - value: '1'
+              newvalue: 'True'
+        - uuid: 8c4e80b4b3b2437c9e10c5038ee376c0
+          name: 'Service state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
+  graphs:
+    - uuid: b04994a301d84e3a8e8d0bf5c60e4528
+      name: 'Docker: Containers'
+      graph_items:
+        - drawtype: GRADIENT_LINE
+          color: 199C0D
+          item:
+            host: 'STONE Docker Active'
+            key: docker.containers.running
+        - sortorder: '1'
+          drawtype: BOLD_LINE
+          color: F63100
+          item:
+            host: 'STONE Docker Active'
+            key: docker.containers.paused
+        - sortorder: '2'
+          drawtype: BOLD_LINE
+          color: 00611C
+          item:
+            host: 'STONE Docker Active'
+            key: docker.containers.stopped
+        - sortorder: '3'
+          drawtype: BOLD_LINE
+          color: F7941D
+          item:
+            host: 'STONE Docker Active'
+            key: docker.containers.total
+    - uuid: c00a65f527e747ca90e60a078230d92a
+      name: 'Docker: Goroutines'
+      graph_items:
+        - drawtype: GRADIENT_LINE
+          color: 199C0D
+          item:
+            host: 'STONE Docker Active'
+            key: docker.goroutines
+    - uuid: 1bb0a482704d41bcbe51d22d0cc8fd6d
+      name: 'Docker: Images'
+      graph_items:
+        - drawtype: BOLD_LINE
+          color: 199C0D
+          item:
+            host: 'STONE Docker Active'
+            key: docker.images.top_level
+        - sortorder: '1'
+          drawtype: BOLD_LINE
+          color: F63100
+          item:
+            host: 'STONE Docker Active'
+            key: docker.images.total
+    - uuid: a0ed1a8571fd4b90ab8dfabeaf2881fe
+      name: 'Docker: Memory total'
+      graph_items:
+        - drawtype: BOLD_LINE
+          color: 199C0D
+          item:
+            host: 'STONE Docker Active'
+            key: docker.mem.total
+    - uuid: 0a5960cfdaa14a73a7d8a7dc72fa0157
+      name: 'Docker: Size'
+      graph_items:
+        - drawtype: BOLD_LINE
+          color: 199C0D
+          item:
+            host: 'STONE Docker Active'
+            key: docker.images_size
+        - sortorder: '1'
+          drawtype: BOLD_LINE
+          color: F63100
+          item:
+            host: 'STONE Docker Active'
+            key: docker.layers_size
+        - sortorder: '2'
+          drawtype: BOLD_LINE
+          color: 00611C
+          item:
+            host: 'STONE Docker Active'
+            key: docker.containers_size
+        - sortorder: '3'
+          drawtype: BOLD_LINE
+          color: F7941D
+          item:
+            host: 'STONE Docker Active'
+            key: docker.volumes_size

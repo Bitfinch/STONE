@@ -1,0 +1,31 @@
+---
+zabbix_disabled_items:
+
+  "Zabbix server":
+    - "zabbix[process,ipmi poller,avg,busy]"
+    - "zabbix[process,java poller,avg,busy]"
+    - "zabbix[process,snmp trapper,avg,busy]"
+    - "zabbix[process,vmware collector,avg,busy]"
+    - "zabbix[vmware,buffer,pused]"
+    - "zabbix[process,ipmi manager,avg,busy]"
+    - "zabbix[process,report writer,avg,busy]"
+    - "zabbix[process,report manager,avg,busy]"
+    - "zabbix[connector_queue]"
+    - "zabbix[process,connector manager,avg,busy]"
+    - "zabbix[process,connector worker,avg,busy]"
+
+  pve01:
+    - "proxmox.qemu.diskread[qemu/9000]"
+    - "proxmox.qemu.diskwrite[qemu/9000]"
+
+  infra-talk01:
+    - 'vfs.file.contents["/sys/class/net/eth0/speed"]'
+
+  monitoring:
+    - 'vfs.file.contents["/sys/class/net/eth0/speed"]'
+
+  pxe:
+    - 'vfs.file.contents["/sys/class/net/eth0/speed"]'
+
+  nextcloud-prod:
+    - 'vfs.file.contents["/sys/class/net/enp6s18/speed"]'

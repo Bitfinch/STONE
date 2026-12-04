@@ -1,14 +1,21 @@
 ---
-- name: Install Zabbix Agent 2 on Proxmox
-  hosts: hypervisors
+- name: Install and configure Zabbix Agent 2
+  hosts: zabbix_agents
   become: true
 
   tasks:
+    - name: Install Zabbix repository
+      ansible.builtin.apt:
+        deb: "{{ zabbix_repo_deb }}"
+        state: present
+      when: zabbix_repo_deb is defined
+
     - name: Install Zabbix Agent 2
       ansible.builtin.apt:
         name: zabbix-agent2
         state: present
         update_cache: true
+        lock_timeout: 180
 
     - name: Configure Zabbix Agent 2
       ansible.builtin.lineinfile:
@@ -17,8 +24,8 @@
         line: "{{ item.key }}={{ item.value }}"
       loop:
         - { key: Server, value: "127.0.0.1" }
-        - { key: ServerActive, value: "{{ stone_monitoring }}:10051" }
-        - { key: Hostname, value: "pve01" }
+        - { key: ServerActive, value: "{{ zabbix_server }}:{{ zabbix_server_port }}" }
+        - { key: Hostname, value: "{{ inventory_hostname }}" }
         - { key: ListenIP, value: "127.0.0.1" }
       notify: Restart Zabbix Agent 2
 

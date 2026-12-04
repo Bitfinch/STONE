@@ -1,0 +1,118 @@
+---
+- name: Register STONE hosts in Zabbix
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    api_url: "http://{{ stone_monitoring }}:8080/api_jsonrpc.php"
+    group_name: "Linux servers"
+    linux_template: "Linux by Zabbix agent active"
+    docker_template: "STONE Docker Active"
+
+  module_defaults:
+    ansible.builtin.uri:
+      url: "{{ api_url }}"
+      method: POST
+      body_format: json
+      return_content: true
+      timeout: 15
+      headers:
+        Authorization: "Bearer {{ api_token | default('') }}"
+
+  tasks:
+    - name: Read API token from Pass
+      ansible.builtin.set_fact:
+        api_token: "{{ lookup('ansible.builtin.pipe', 'pass show zabbix/ansible_api').splitlines() | first | trim }}"
+      no_log: true
+
+    - name: Validate API token
+      ansible.builtin.assert:
+        that:
+          - api_token | length > 0
+        fail_msg: "Zabbix API token is empty"
+      no_log: true
+
+    - name: Get host group
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: hostgroup.get
+          params:
+            output: [groupid, name]
+            filter:
+              name: ["{{ group_name }}"]
+          id: 1
+      register: host_group
+      failed_when: host_group.json.result is not defined
+      no_log: true
+
+    - name: Get templates
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: template.get
+          params:
+            output: [templateid, name]
+            filter:
+              name:
+                - "{{ linux_template }}"
+                - "{{ docker_template }}"
+          id: 2
+      register: templates
+      failed_when: templates.json.result is not defined
+      no_log: true
+
+    - name: Validate group and templates
+      ansible.builtin.assert:
+        that:
+          - host_group.json.result | length == 1
+          - templates.json.result | length == 2
+
+    - name: Build template map
+      ansible.builtin.set_fact:
+        template_ids: >-
+          {{ dict(
+            templates.json.result | map(attribute='name') |
+            zip(templates.json.result | map(attribute='templateid'))
+          ) }}
+
+    - name: Get existing hosts
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: host.get
+          params:
+            output: [hostid, host]
+          id: 3
+      register: existing_hosts
+      failed_when: existing_hosts.json.result is not defined
+      no_log: true
+
+    - name: Build existing host list
+      ansible.builtin.set_fact:
+        registered_hosts: >-
+          {{ existing_hosts.json.result |
+             map(attribute='host') | list }}
+
+    - name: Register missing hosts
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: host.create
+          params:
+            host: "{{ item }}"
+            groups:
+              - groupid: "{{ host_group.json.result[0].groupid }}"
+            templates: >-
+              {{ [{'templateid': template_ids[linux_template]}]
+                 + ([{'templateid': template_ids[docker_template]}]
+                 if item in groups['docker_monitored'] else []) }}
+            status: 0
+          id: 4
+      loop: "{{ groups['ubuntu_vms'] }}"
+      when: item not in registered_hosts
+      register: created_host
+      failed_when: created_host.json.result is not defined
+      changed_when: true
+      no_log: true

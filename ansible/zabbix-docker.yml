@@ -1,0 +1,18 @@
+---
+- name: Configure Docker monitoring
+  hosts: docker_monitored
+  become: true
+
+  tasks:
+    - name: Grant Zabbix access to Docker
+      ansible.builtin.user:
+        name: zabbix
+        groups: docker
+        append: true
+      notify: Restart Zabbix Agent 2
+
+  handlers:
+    - name: Restart Zabbix Agent 2
+      ansible.builtin.systemd_service:
+        name: zabbix-agent2
+        state: restarted

@@ -18,3 +18,11 @@ srv_talk
 [docker_hosts:children]
 srv_monitor
 srv_talk
+[zabbix_agents:children]
+hypervisors
+srv_storage
+ubuntu_vms
+[docker_monitored:children]
+srv_monitor
+srv_nextcloud
+srv_talk

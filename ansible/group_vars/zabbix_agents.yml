@@ -1,0 +1,3 @@
+---
+zabbix_server: "{{ stone_monitoring }}"
+zabbix_server_port: 10051
