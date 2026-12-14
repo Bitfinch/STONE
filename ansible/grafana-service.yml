@@ -1,0 +1,80 @@
+---
+# Reuse the STONE folder for service dashboards. The shared playbook preserves
+# the folder of an existing dashboard and binds the live Zabbix data source.
+- name: Select the STONE folder for new service dashboards
+  hosts: srv_monitor
+  gather_facts: false
+  vars:
+    grafana_url: "http://{{ ansible_host }}:3000"
+    grafana_user: admin
+    grafana_namespace: default
+    grafana_password: "{{ lookup('ansible.builtin.pipe', 'pass show monitoring/grafana_admin').splitlines() | first | trim }}"
+  module_defaults:
+    ansible.builtin.uri:
+      url_username: "{{ grafana_user }}"
+      url_password: "{{ grafana_password }}"
+      force_basic_auth: true
+      follow_redirects: none
+      use_proxy: false
+      return_content: true
+      timeout: 30
+  tasks:
+    - name: Require a dashboard name
+      ansible.builtin.assert:
+        that:
+          - dashboard_name | default('') is match('^[a-z0-9][a-z0-9-]*$')
+        fail_msg: "Pass -e dashboard_name=nextcloud or the name of another service dashboard."
+
+    - name: Read and validate the service dashboard before creating folders
+      vars:
+        dashboard_path: "{{ playbook_dir }}/../grafana/dashboards/{{ dashboard_name }}.json"
+        service_board: "{{ lookup('ansible.builtin.file', dashboard_path) | from_json }}"
+      ansible.builtin.assert:
+        that:
+          - service_board.uid == 'stone-' ~ dashboard_name
+          - service_board.panels | length > 0
+          - service_board.title is defined
+
+    - name: Look for an existing STONE folder
+      ansible.builtin.uri:
+        url: "{{ grafana_url }}/api/search?type=dash-folder&query=STONE&limit=1000"
+        method: GET
+        status_code: 200
+      register: folder_search
+      no_log: true
+
+    - name: Select the exact folder title
+      ansible.builtin.set_fact:
+        service_folders: "{{ folder_search.json | selectattr('title', 'equalto', 'STONE') | map(attribute='uid') | list }}"
+
+    - name: Require an unambiguous folder
+      ansible.builtin.assert:
+        that:
+          - service_folders | length <= 1
+          - folder_search.json | length < 1000
+        fail_msg: "Ambiguous STONE folder. Review Grafana folders before deployment."
+
+    - name: Create the STONE folder once
+      ansible.builtin.uri:
+        url: "{{ grafana_url }}/apis/folder.grafana.app/v1/namespaces/{{ grafana_namespace }}/folders"
+        method: POST
+        body_format: json
+        body:
+          apiVersion: folder.grafana.app/v1
+          kind: Folder
+          metadata:
+            name: stone
+          spec:
+            title: STONE
+        status_code: [200, 201]
+      register: new_folder
+      changed_when: true
+      when: service_folders | length == 0
+      no_log: true
+
+    - name: Pass the folder UID to the shared dashboard playbook
+      ansible.builtin.set_fact:
+        grafana_folder_uid: "{{ service_folders[0] if service_folders | length else new_folder.json.metadata.name }}"
+
+- name: Deploy the selected dashboard with the existing STONE playbook
+  ansible.builtin.import_playbook: grafana-dashboard.yml

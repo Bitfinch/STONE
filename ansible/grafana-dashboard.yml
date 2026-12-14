@@ -1,0 +1,117 @@
+---
+- name: Deploy STONE Grafana dashboard
+  hosts: srv_monitor
+  gather_facts: false
+
+  vars:
+    grafana_url: "http://{{ ansible_host }}:3000"
+    grafana_user: admin
+    grafana_password: "{{ lookup('ansible.builtin.pipe', 'pass show monitoring/grafana_admin') | trim }}"
+    dashboard_file: "{{ playbook_dir }}/../grafana/dashboards/{{ dashboard_name | default('nextcloud-talk') }}.json"
+    grafana_zabbix_type: alexanderzobnin-zabbix-datasource
+
+  module_defaults:
+    ansible.builtin.uri:
+      url_username: "{{ grafana_user }}"
+      url_password: "{{ grafana_password }}"
+      force_basic_auth: true
+      follow_redirects: none
+      use_proxy: false
+      return_content: true
+      timeout: 30
+
+  tasks:
+    - name: Read dashboard from repository
+      ansible.builtin.set_fact:
+        dashboard_source: "{{ lookup('ansible.builtin.file', dashboard_file) | from_json }}"
+
+    - name: Check dashboard identity
+      ansible.builtin.assert:
+        that:
+          - dashboard_source.uid is defined
+          - dashboard_source.uid | length > 0
+          - dashboard_source.title is defined
+
+    - name: Find Grafana data sources
+      ansible.builtin.uri:
+        url: "{{ grafana_url }}/api/datasources"
+        method: GET
+        url_username: "{{ grafana_user }}"
+        url_password: "{{ grafana_password }}"
+        force_basic_auth: true
+        status_code: 200
+      register: grafana_sources
+      no_log: true
+      failed_when: false
+
+    - name: Check Grafana API response
+      ansible.builtin.assert:
+        that:
+          - grafana_sources.status | default(-1) == 200
+        fail_msg: "Grafana API error: HTTP {{ grafana_sources.status | default(-1) }}"
+        success_msg: "Grafana API OK"
+
+    - name: Select existing Zabbix data source
+      ansible.builtin.set_fact:
+        zabbix_sources: >-
+          {{ grafana_sources.json | selectattr('type', 'equalto', grafana_zabbix_type)
+             | selectattr('uid', 'defined') | list }}
+      no_log: true
+
+    - name: Require an unambiguous Zabbix data source
+      ansible.builtin.assert:
+        that:
+          - zabbix_sources | length == 1
+        fail_msg: "Expected exactly one existing Grafana Zabbix data source. Check Grafana Connections."
+
+    - name: Bind dashboard to actual data source UID
+      ansible.builtin.set_fact:
+        dashboard_model: >-
+          {{ (dashboard_source | to_json | replace('__STONE_ZABBIX_UID__', zabbix_sources[0].uid)) | from_json }}
+
+    - name: Check existing dashboard by UID
+      ansible.builtin.uri:
+        url: "{{ grafana_url }}/api/dashboards/uid/{{ dashboard_model.uid }}"
+        method: GET
+        status_code: [200, 404]
+      register: existing_dashboard
+      no_log: true
+
+    - name: Refuse to overwrite an unrelated dashboard
+      ansible.builtin.assert:
+        that:
+          - existing_dashboard.status == 404 or existing_dashboard.json.dashboard.title == dashboard_model.title
+        fail_msg: "Existing dashboard UID has a different title. Choose a new UID instead."
+
+    - name: Deploy dashboard through Grafana API
+      ansible.builtin.uri:
+        url: "{{ grafana_url }}/api/dashboards/db"
+        method: POST
+        body_format: json
+        body:
+          dashboard: "{{ dashboard_model }}"
+          folderUid: "{{ (existing_dashboard.json.meta.folderUid | default('')) if existing_dashboard.status == 200 else (grafana_folder_uid | default('')) }}"
+          overwrite: "{{ existing_dashboard.status == 200 }}"
+          message: Managed by STONE Ansible
+        status_code: 200
+      register: dashboard_deploy
+      no_log: true
+      changed_when: true
+
+    - name: Verify saved dashboard
+      ansible.builtin.uri:
+        url: "{{ grafana_url }}/api/dashboards/uid/{{ dashboard_model.uid }}"
+        method: GET
+        status_code: 200
+      register: dashboard_verify
+      no_log: true
+
+    - name: Confirm dashboard title and panel count
+      ansible.builtin.assert:
+        that:
+          - dashboard_verify.json.dashboard.title == dashboard_model.title
+          - dashboard_verify.json.dashboard.panels | length == dashboard_model.panels | length
+
+    - name: Show dashboard link
+      ansible.builtin.debug:
+        msg: "Dashboard: {{ grafana_url }}{{ dashboard_deploy.json.url }}"

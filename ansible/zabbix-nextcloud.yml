@@ -1,0 +1,285 @@
+---
+# Optional service checks for the STONE Nextcloud dashboard.
+# Creates only missing objects on nextcloud-prod. No template changes or deletions.
+- name: Configure Nextcloud service checks in Zabbix 7
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    nc_api_url: "http://{{ stone_monitoring }}:8080/api_jsonrpc.php"
+    nc_host: nextcloud-prod
+    nc_scenario: STONE Nextcloud HTTPS
+    nc_status_url: "https://{{ stone_cloud }}/status.php"
+    nc_status_pattern: '(?s)\A(?=.*"installed"\s*:\s*true\b)(?=.*"maintenance"\s*:\s*false\b)(?=.*"needsDbUpgrade"\s*:\s*false\b).*'
+    nc_cert_key: "web.certificate.get[{{ stone_cloud }},443,{{ stone_nextcloud_prod }}]"
+    # Render only the JSON-RPC error fields. Keep requests and headers under no_log.
+    nc_api_summary: >-
+      {{ ((nc_rpc_error.code | default('no error code') | string) ~ ' '
+          ~ (nc_rpc_error.message | default('Unexpected Zabbix response') | string) ~ ' '
+          ~ (nc_rpc_error.data | default('') | string))
+         | replace(nc_token, '[token]')
+         | replace(stone_cloud, '[site]')
+         | replace(stone_nextcloud_prod | string, '[nextcloud]')
+         | replace(stone_monitoring | string, '[monitoring]')
+         | trim }}
+    nc_dependents:
+      - name: STONE Nextcloud TLS validity
+        key_: stone.nextcloud.tls.valid
+        value_type: 3
+        preprocessing:
+          - type: 21
+            params: |-
+              var status = JSON.parse(value).result.value;
+              if (status === "valid") return 1;
+              if (status === "invalid") return 0;
+              if (status === "valid-but-self-signed") return 2;
+              return 3;
+      - name: STONE Nextcloud TLS expiry
+        key_: stone.nextcloud.tls.expiry
+        value_type: 3
+        units: unixtime
+        preprocessing:
+          - type: 12
+            params: "$.x509.not_after.timestamp"
+            error_handler: 0
+      - name: STONE Nextcloud TLS days
+        key_: stone.nextcloud.tls.days
+        value_type: 0
+        preprocessing:
+          - type: 21
+            params: |-
+              var ts = Number(JSON.parse(value).x509.not_after.timestamp);
+              if (!isFinite(ts) || ts <= 0) throw "Missing certificate expiration";
+              return Math.floor((ts - Date.now() / 1000) / 86400);
+
+  module_defaults:
+    ansible.builtin.uri:
+      url: "{{ nc_api_url }}"
+      method: POST
+      body_format: json
+      follow_redirects: none
+      use_proxy: false
+      return_content: true
+      timeout: 20
+      headers:
+        Authorization: "Bearer {{ nc_token | default('') }}"
+
+  tasks:
+    - name: Check that the local STONE settings are available
+      ansible.builtin.assert:
+        that:
+          - stone_cloud | default('') is match('^[A-Za-z0-9.-]+$')
+          - stone_cloud != 'cloud.example.com'
+          - stone_nextcloud_prod | default('') is match('^[0-9a-fA-F.:]+$')
+          - stone_monitoring | default('') | length > 0
+        fail_msg: "Check stone_cloud, stone_nextcloud_prod and stone_monitoring in the local Ansible group variables."
+
+    - name: Read the Zabbix API token from the local password store
+      ansible.builtin.set_fact:
+        nc_token: "{{ lookup('ansible.builtin.pipe', 'pass show zabbix/ansible_api').splitlines() | first | trim }}"
+      no_log: true
+
+    - name: Resolve only the configured Nextcloud host
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: host.get
+          params:
+            output: [hostid, host, name, status]
+            filter:
+              host: ["{{ nc_host }}"]
+          id: 1
+      register: nc_hosts
+      check_mode: false
+      no_log: true
+
+    - name: Require the enabled nextcloud-prod host
+      ansible.builtin.assert:
+        that:
+          - nc_hosts.json.result is defined
+          - nc_hosts.json.result | length == 1
+          - nc_hosts.json.result[0].status | int == 0
+          - nc_hosts.json.result[0].name == nc_host
+        fail_msg: "Check the Zabbix API token and the enabled host and display name nextcloud-prod."
+
+    - name: Set the target host ID
+      ansible.builtin.set_fact:
+        nc_hostid: "{{ nc_hosts.json.result[0].hostid }}"
+
+    - name: Inspect the named HTTPS scenario
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: httptest.get
+          params:
+            output: [httptestid, name, status, verify_host, verify_peer]
+            hostids: ["{{ nc_hostid }}"]
+            filter:
+              name: ["{{ nc_scenario }}"]
+            selectSteps: [name, url, status_codes, required, follow_redirects]
+          id: 2
+      register: nc_web
+      check_mode: false
+      no_log: true
+
+    - name: Inspect existing certificate items on this host
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: item.get
+          params:
+            output: [itemid, name, key_, type, value_type, master_itemid, status]
+            hostids: ["{{ nc_hostid }}"]
+            filter:
+              key_: "{{ [nc_cert_key] + (nc_dependents | map(attribute='key_') | list) }}"
+          id: 3
+      register: nc_items
+      check_mode: false
+      no_log: true
+
+    - name: Check API read permissions
+      ansible.builtin.assert:
+        that:
+          - nc_web.json.result is defined
+          - nc_items.json.result is defined
+        fail_msg: "The Zabbix token needs host.get, httptest.get and item.get access."
+
+    - name: Identify missing checks
+      ansible.builtin.set_fact:
+        nc_old_master: "{{ nc_items.json.result | selectattr('key_', 'equalto', nc_cert_key) | list }}"
+        nc_existing: "{{ nc_items.json.result | rejectattr('key_', 'equalto', nc_cert_key) | list }}"
+        nc_missing: "{{ nc_dependents | rejectattr('key_', 'in', nc_items.json.result | map(attribute='key_') | list) | list }}"
+      no_log: true
+
+    - name: Keep a different or disabled HTTPS scenario intact
+      vars:
+        found: "{{ nc_web.json.result[0] }}"
+      ansible.builtin.assert:
+        that:
+          - nc_web.json.result | length == 1
+          - found.status | int == 0
+          - found.verify_host | int == 1 and found.verify_peer | int == 1
+          - found.steps | length == 1
+          - found.steps[0].name == 'Status'
+          - found.steps[0].url == nc_status_url
+          - found.steps[0].status_codes | string == '200'
+          - found.steps[0].required == nc_status_pattern
+          - found.steps[0].follow_redirects | int == 0
+        fail_msg: "The existing STONE Nextcloud HTTPS scenario differs. It has been left intact."
+      when: nc_web.json.result | length > 0
+
+    - name: Check compatibility of the TLS master item
+      ansible.builtin.assert:
+        that:
+          - nc_old_master | length <= 1
+          - not nc_existing or nc_old_master | length == 1
+          - not nc_old_master or (nc_old_master[0].type | int == 7 and nc_old_master[0].status | int == 0 and nc_old_master[0].value_type | int == 4)
+        fail_msg: "TLS items already exist with a different master. No existing items were changed."
+
+    - name: Check the identity of previously configured dependent items
+      vars:
+        wanted: "{{ nc_dependents | selectattr('key_', 'equalto', item.key_) | first }}"
+      ansible.builtin.assert:
+        that:
+          - item.type | int == 18 and item.status | int == 0
+          - item.name == wanted.name
+          - item.value_type | int == wanted.value_type | int
+          - item.master_itemid | string == nc_old_master[0].itemid | string
+        fail_msg: "An existing TLS metric has conflicting settings. It has been left intact."
+      loop: "{{ nc_existing }}"
+      loop_control:
+        label: "{{ item.key_ }}"
+
+    - name: Summarize missing monitoring objects
+      ansible.builtin.debug:
+        msg: "To create — HTTPS scenarios {{ 1 - (nc_web.json.result | length) }}, certificate checks {{ 1 - (nc_old_master | length) }}, TLS metrics {{ nc_missing | length }}."
+
+    - name: Create the one minute HTTPS service check
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: httptest.create
+          params:
+            hostid: "{{ nc_hostid }}"
+            name: "{{ nc_scenario }}"
+            delay: 1m
+            retries: 1
+            verify_host: 1
+            verify_peer: 1
+            steps:
+              - name: Status
+                url: "{{ nc_status_url }}"
+                "no": 1
+                timeout: 10s
+                follow_redirects: 0
+                status_codes: "200"
+                required: "{{ nc_status_pattern }}"
+          id: 4
+      register: nc_added_web
+      when: not ansible_check_mode and not nc_web.json.result
+      changed_when: nc_added_web.json.result.httptestids | default([]) | length == 1
+      no_log: true
+
+    - name: Verify the new web check
+      vars:
+        nc_rpc_error: "{{ nc_added_web.json.error | default({}) }}"
+      ansible.builtin.assert:
+        that: nc_added_web.json.result.httptestids | default([]) | length == 1
+        fail_msg: "httptest.create — {{ nc_api_summary }}"
+      when: not ansible_check_mode and not nc_web.json.result
+
+    - name: Create the active certificate check on the Nextcloud VM
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: item.create
+          params:
+            hostid: "{{ nc_hostid }}"
+            type: 7
+            name: STONE Nextcloud TLS certificate
+            key_: "{{ nc_cert_key }}"
+            value_type: 4
+            delay: 10m
+            history: 1d
+            trends: "0"
+          id: 5
+      register: nc_added_master
+      when: not ansible_check_mode and not nc_old_master
+      changed_when: nc_added_master.json.result.itemids is defined
+      no_log: true
+
+    - name: Verify the new certificate check
+      vars:
+        nc_rpc_error: "{{ nc_added_master.json.error | default({}) }}"
+      ansible.builtin.assert:
+        that: nc_added_master.json.result.itemids | default([]) | length == 1
+        fail_msg: "item.create (TLS certificate) — {{ nc_api_summary }}"
+      when: not ansible_check_mode and not nc_old_master
+
+    - name: Create only missing TLS dependent items
+      vars:
+        parent_id: "{{ nc_old_master[0].itemid if nc_old_master else nc_added_master.json.result.itemids[0] }}"
+        parent_fields:
+          hostid: "{{ nc_hostid }}"
+          master_itemid: "{{ parent_id }}"
+          type: 18
+          history: 30d
+          trends: 365d
+      ansible.builtin.uri:
+        body:
+          jsonrpc: "2.0"
+          method: item.create
+          params: "{{ nc_missing | map('combine', parent_fields) | list }}"
+          id: 6
+      register: nc_added_metrics
+      when: not ansible_check_mode and nc_missing | length > 0
+      changed_when: nc_added_metrics.json.result.itemids is defined
+      no_log: true
+
+    - name: Verify new TLS metrics
+      vars:
+        nc_rpc_error: "{{ nc_added_metrics.json.error | default({}) }}"
+      ansible.builtin.assert:
+        that: nc_added_metrics.json.result.itemids | default([]) | length == nc_missing | length
+        fail_msg: "item.create (dependent TLS items) — {{ nc_api_summary }}"
+      when: not ansible_check_mode and nc_missing | length > 0

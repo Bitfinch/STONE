@@ -1,0 +1,3714 @@
+{
+  "uid": "stone-nextcloud",
+  "id": null,
+  "title": "STONE — Nextcloud",
+  "description": "Nextcloud on nextcloud-prod. Service checks, certificate, five Compose services, VM, data disk and current Zabbix problems.",
+  "tags": [
+    "STONE",
+    "nextcloud",
+    "zabbix"
+  ],
+  "editable": true,
+  "timezone": "browser",
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "version": 0,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Nextcloud",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "HTTPS /status.php must return 200, installed=true, maintenance=false and needsDbUpgrade=false. FAIL includes connection and certificate errors. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Failed step of scenario.*STONE Nextcloud HTTPS.*$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "background",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "FAIL",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "HTTP Code",
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "HTTP result of the Nextcloud status endpoint. The app can fail the content check even with HTTP 200. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Response code for step.*Status.*STONE Nextcloud HTTPS.*$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 200,
+                "color": "green"
+              },
+              {
+                "value": 201,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "TLS Status",
+      "gridPos": {
+        "x": 9,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Agent 2 checks the certificate on the Nextcloud VM with the site's DNS name for SNI and validation. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "STONE Nextcloud TLS validity"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "background",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "INVALID",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "VALID",
+                  "color": "green",
+                  "index": 1
+                },
+                "2": {
+                  "text": "SELF-SIGNED",
+                  "color": "orange",
+                  "index": 2
+                },
+                "3": {
+                  "text": "UNKNOWN",
+                  "color": "#737E90",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 4
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "25m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "TLS Expiry",
+      "gridPos": {
+        "x": 14,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Certificate expiry date in the browser time zone. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "STONE Nextcloud TLS expiry"
+          },
+          "functions": [
+            {
+              "text": "scale(1000)",
+              "params": [
+                1000
+              ],
+              "def": {
+                "name": "scale",
+                "category": "Transform",
+                "params": [
+                  {
+                    "name": "factor",
+                    "type": "float"
+                  }
+                ],
+                "defaultParams": [
+                  1
+                ]
+              }
+            }
+          ],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "time:YYYY-MM-DD",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "25m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "TLS Days",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Whole days until expiry. Negative numbers mean the certificate has expired. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "STONE Nextcloud TLS days"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: d",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 7,
+                "color": "yellow"
+              },
+              {
+                "value": 30,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: d"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "25m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Containers Total",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "All Docker containers on this VM, including stopped and paused containers. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "Containers total"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "6m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Containers Up",
+      "gridPos": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Running containers on this VM. The current Compose stack has five services. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "Containers running"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 1,
+                "color": "yellow"
+              },
+              {
+                "value": 5,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "6m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Containers Down",
+      "gridPos": {
+        "x": 10,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Stopped Docker containers on this VM, including intentionally stopped ones. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "Containers stopped"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "6m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Uptime",
+      "gridPos": {
+        "x": 15,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Time since the Nextcloud VM booted. Grafana shows HH:MM:SS and adds the day count after 24 hours. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "System uptime"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdhms",
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdhms"
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "15m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Agent Status",
+      "gridPos": {
+        "x": 19,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Availability of the active Zabbix agent. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "Active agent availability"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "background",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "UNKNOWN",
+                  "color": "#737E90",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                },
+                "2": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "15m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Nextcloud / Services",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Nginx",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Docker running state of the nginx container. The application check is shown in the Nextcloud card. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_]nginx[-_][0-9]+: Running$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "background",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "6m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Nextcloud FPM",
+      "gridPos": {
+        "x": 5,
+        "y": 9,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Docker running state of the app container. The application check is shown in the Nextcloud card. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_]app[-_][0-9]+: Running$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "background",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "6m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "PostgreSQL",
+      "gridPos": {
+        "x": 10,
+        "y": 9,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Docker running state of the db container. The application check is shown in the Nextcloud card. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_]db[-_][0-9]+: Running$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "background",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "6m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Redis",
+      "gridPos": {
+        "x": 15,
+        "y": 9,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Docker running state of the redis container. The application check is shown in the Nextcloud card. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_]redis[-_][0-9]+: Running$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "background",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "6m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Cron",
+      "gridPos": {
+        "x": 20,
+        "y": 9,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Docker running state of the cron container. The application check is shown in the Nextcloud card. A dash means no sample in the selected window.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_]cron[-_][0-9]+: Running$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "graphMode": "none",
+        "textMode": "value",
+        "colorMode": "background",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "—",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "—",
+                  "color": "#737E90",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "6m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "HTTPS Latency",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Response time for /status.php as seen by the Zabbix server.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Response time for step.*Status.*STONE Nextcloud HTTPS.*$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*Response time for step.*$",
+            "renamePattern": "/status.php"
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Container Restarts",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Docker restart counters for each container. Recreating a container resets its counter.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: Restart count$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*?Container /?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: .+$",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "VM",
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "CPU Usage",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "CPU utilization of the Nextcloud VM.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "CPU utilization"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          },
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "RAM Usage",
+      "gridPos": {
+        "x": 12,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Memory utilization of the Nextcloud VM.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "Memory utilization"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          },
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Root Disk",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Usage of the VM root filesystem.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "FS [/]: Space: Used, in %"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          },
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*Space: Used, in %$",
+            "renamePattern": "Root"
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "VM Network",
+      "gridPos": {
+        "x": 12,
+        "y": 30,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Traffic on VM Ethernet interfaces, excluding Docker bridges and loopback.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Interface (?:eth[0-9]+|en[a-z0-9]+).*: Bits received$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        },
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "B",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Interface (?:eth[0-9]+|en[a-z0-9]+).*: Bits sent$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*?Interface ([^: (]+).*: Bits (received|sent)$",
+            "renamePattern": "$1 · $2"
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "row",
+      "title": "Nextcloud / Storage",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "Data Disk",
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "The dedicated filesystem mounted at /srv/nextcloud-data. Nextcloud stores files under its files directory.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "FS [/srv/nextcloud-data]: Space: Used, in %"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          },
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*Space: Used, in %$",
+            "renamePattern": "Nextcloud data"
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Disk Operations",
+      "gridPos": {
+        "x": 12,
+        "y": 39,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Read and write operations on the VM's discovered block devices.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^.*: Disk read rate$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        },
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "B",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^.*: Disk write rate$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "iops",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "iops"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(?:.*?: )?([^:]+): Disk (read|write) rate$",
+            "renamePattern": "$1 · $2"
+          }
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "row",
+      "title": "Docker / Nextcloud",
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 28,
+      "type": "timeseries",
+      "title": "Container CPU",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "CPU usage by container. Multi-core workloads may exceed 100%.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: CPU percent usage$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*?Container /?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: .+$",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "timeseries",
+      "title": "Container RAM",
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Total memory used by each container.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: Memory usage total$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*?Container /?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: .+$",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Container Network RX",
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Incoming traffic by container, in bytes per second.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: Networks bytes received per second$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*?Container /?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: .+$",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Container Network TX",
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "description": "Outgoing traffic by container, in bytes per second.",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": "/^Container \\/?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: Networks bytes sent per second$/"
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "0",
+          "mode": 0,
+          "resultFormat": "time_series",
+          "textFilter": "",
+          "options": {
+            "useTrends": "default",
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^.*?Container /?nextcloud[-_](nginx|app|db|redis|cron)[-_][0-9]+: .+$",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "row",
+      "title": "Problems",
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 33,
+      "type": "alexanderzobnin-zabbix-triggers-panel",
+      "title": "Active Problems",
+      "gridPos": {
+        "x": 0,
+        "y": 65,
+        "w": 24,
+        "h": 10
+      },
+      "description": "Open Zabbix problems for nextcloud-prod.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "__STONE_ZABBIX_UID__"
+      },
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "macro": {
+            "filter": ""
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "__STONE_ZABBIX_UID__"
+          },
+          "refId": "A",
+          "group": {
+            "filter": "Linux servers"
+          },
+          "host": {
+            "filter": "nextcloud-prod"
+          },
+          "item": {
+            "filter": ""
+          },
+          "functions": [],
+          "evaltype": "0",
+          "queryType": "5",
+          "mode": 5,
+          "resultFormat": "table",
+          "textFilter": "",
+          "options": {
+            "minSeverity": 0,
+            "acknowledged": 2,
+            "count": false,
+            "limit": 1001,
+            "useTimeRange": false
+          },
+          "showProblems": "problems"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "layout": "table",
+        "hostField": true,
+        "statusField": true,
+        "severityField": true,
+        "showTags": false,
+        "descriptionField": true,
+        "ageField": true,
+        "pageSize": 10,
+        "sortProblems": "lastchange"
+      }
+    }
+  ]
+}
